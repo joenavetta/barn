@@ -51,3 +51,34 @@ is deferred; delete it in the PR that finishes it.
   through Terraform.
 - [ ] **Unused switch ports.** Add a "Disabled" port profile for spare ports,
   and make Trusted, not Management, the native network on ordinary ports.
+
+## Tools to consider
+
+Ideas to evaluate, not commitments. Each would run on Proxmox, sit behind the
+reverse proxy (Tailscale only), log in through Authentik, and be covered by the
+Synology + B2 backups.
+
+- [ ] **[BookStack](https://www.bookstackapp.com/).** Self-hosted wiki
+  (shelves, books, pages). Could hold household and homelab docs, runbooks
+  and "how do I..." pages for family. Supports OIDC/SAML for Authentik.
+- [ ] **[Forgejo](https://forgejo.org/).** Lightweight self-hosted Git forge
+  (Gitea fork) with Actions-style CI. Could mirror barn and other repos
+  locally and run CI jobs (e.g. `terraform plan`) on the homelab. OIDC login
+  through Authentik.
+- [ ] **[Home server dead man's switch](https://www.androidauthority.com/home-server-dead-man-switch-3648903/).**
+  A process, not just a tool: a timer the owner resets ("pulse") about
+  monthly. If it lapses (the article uses 30 days, with reminders at 15 and
+  25), it emails trusted family a prepared message: where the password
+  manager's master password and 2FA backup codes are kept (physically, not in
+  the app), how to reach the photo archive, Home Assistant and other
+  services, which subscriptions to cancel, and a tech-savvy friend to call.
+  The article uses Aeterna (open source, Docker). Fits here with Proton SMTP
+  via the Postfix relay, and pairs with a 1Password emergency kit.
+- [ ] **[Grocy](https://grocy.info/).** Household ERP: pantry and fridge
+  inventory, shopping lists, chores, batteries. Overlaps with Mealie (which
+  has shopping lists and meal plans); worth checking how well they integrate
+  before adding both.
+- [ ] **[Nextcloud](https://nextcloud.com/).** Self-hosted files, calendar,
+  contacts and office suite. Heavy to run, and overlaps with Synology Drive
+  and Immich, so decide what it would add first (shared calendars/contacts
+  for family is the likeliest reason). Authentik via OIDC.
