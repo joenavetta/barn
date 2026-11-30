@@ -37,9 +37,10 @@ is deferred; delete it in the PR that finishes it.
 
 ## UniFi and Wi-Fi
 
-- [ ] **Admin devices on Trusted.** Give Joe's phone and laptop Dnsmasq
-  reservations on Trusted and list them in the opnsense `admin_devices`
-  variable, so they can reach Management and Servers from Wi-Fi. iPhones use a
+- [ ] **Admin devices on Trusted.** Joe's Mac is done (`joe-mac`,
+  10.42.20.10). Give Joe's phone a Dnsmasq reservation on Trusted and add it
+  to the opnsense `admin_devices` variable, so it can reach Management and
+  Servers from Wi-Fi. iPhones use a
   private (random) Wi-Fi address per network: set it to Off or Fixed for
   cowshed first, or the reservation won't match.
 - [ ] **mDNS between Trusted and IoT.** AirPlay, casting and HomeKit discovery

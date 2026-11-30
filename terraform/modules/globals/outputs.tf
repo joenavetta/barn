@@ -92,6 +92,7 @@ output "hosts" {
     dns-01     = "10.42.30.53" # AdGuard + Unbound on pve-01
     dns-02     = "10.42.30.54" # AdGuard + Unbound on pve-02
     caddy      = "10.42.35.10" # reverse proxy, also tag:proxy on the tailnet
+    joe-mac    = "10.42.20.10" # Joe's Mac on cowshed Wi-Fi (Trusted), an admin device
     homeassist = "10.42.40.10" # HA Yellow
     sensorpush = "10.42.40.11" # SensorPush gateway (wired)
     exit       = "10.42.70.10" # Tailscale exit node LXC
@@ -102,6 +103,7 @@ output "hosts" {
 # here gets a Dnsmasq reservation from stacks/opnsense; leave it "" until known.
 output "macs" {
   value = {
+    joe-mac    = "" # Wi-Fi MAC with Private Wi-Fi Address Off (or Fixed) for cowshed
     homeassist = "d8:3a:dd:63:6d:03" # HA Yellow: Settings > System > Network, or the switch port in UniFi
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
   }

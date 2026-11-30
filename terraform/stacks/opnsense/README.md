@@ -75,9 +75,10 @@ when they come up.
 4. Check that Firewall > Rules > Trusted, Guest and Cameras have the automatic DHCP
    allow rule.
 
-`admin_devices` is still empty, so no phone or laptop on Trusted can reach
-Management yet. Admin work stays on a wired Management port (or Tailscale)
-until those devices get reservations.
+`admin_devices` lists the Trusted devices that may reach Management, Servers
+and Cameras, by their key in the globals `hosts` map (`joe-mac` for now). Each
+needs a reservation: put its Wi-Fi MAC in globals `macs`, with Private Wi-Fi
+Address set to Off (or Fixed) for cowshed so the MAC doesn't change.
 
 Not here yet: Kea, mDNS repeater (os-mdns-repeater: Trusted <-> IoT), the
 Tailscale plugin settings (GUI only), DHCP ranges (the provider can't manage

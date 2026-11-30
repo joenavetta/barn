@@ -33,7 +33,7 @@ variable "interfaces" {
 }
 
 variable "admin_devices" {
-  description = "Trusted-VLAN addresses (DHCP reservations) of admin laptops/phones that may reach Management and Servers"
+  description = "module.globals hosts keys of admin laptops/phones on Trusted (with Dnsmasq reservations) that may reach Management, Servers and Cameras"
   type        = list(string)
-  default     = []
+  default     = ["joe-mac"]
 }
