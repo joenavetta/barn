@@ -37,13 +37,25 @@ output "proxmox_nodes" {
   }
 }
 
+# Addressing, the same in every VLAN: .1 is the OPNsense gateway, .2-.99 are
+# static (the hosts map below, as DHCP reservations or set on the device), and
+# .100-.199 is the Dnsmasq DHCP range (dhcp_ranges). .200-.254 are spare.
+output "dhcp_ranges" {
+  description = "Dnsmasq DHCP range per network, from .100 to .199. Set by hand in OPNsense: the provider can't manage ranges"
+  value = {
+    for k, n in local.networks : k => {
+      start = cidrhost(n.cidr, 100)
+      end   = cidrhost(n.cidr, 199)
+    }
+  }
+}
+
 # One /24 per VLAN: 10.42.<vlan>.0/24, gateway .1 on OPNsense. Management is
 # the untagged (native) network on every trunk, which UniFi calls "Default".
 # 10.42.x is unusual enough not to collide with the 192.168.x / 10.0.x LANs
 # admins connect from when they use the subnet router away from home.
-output "networks" {
-  description = "VLANs: id, subnet, and whether the gateway lets them reach the internet"
-  value = {
+locals {
+  networks = {
     mgmt     = { vlan = 1, name = "Management", cidr = "10.42.1.0/24", gateway = "10.42.1.1", internet = true, native = true }
     trusted  = { vlan = 20, name = "Trusted", cidr = "10.42.20.0/24", gateway = "10.42.20.1", internet = true, native = false }
     servers  = { vlan = 30, name = "Servers", cidr = "10.42.30.0/24", gateway = "10.42.30.1", internet = true, native = false }
@@ -53,6 +65,11 @@ output "networks" {
     guest    = { vlan = 60, name = "Guest", cidr = "10.42.60.0/24", gateway = "10.42.60.1", internet = true, native = false }
     exitnode = { vlan = 70, name = "Exit", cidr = "10.42.70.0/24", gateway = "10.42.70.1", internet = true, native = false }
   }
+}
+
+output "networks" {
+  description = "VLANs: id, subnet, and whether the gateway lets them reach the internet"
+  value       = local.networks
 }
 
 # Static addresses (DHCP reservations on OPNsense, or static in the guest).

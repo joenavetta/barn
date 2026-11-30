@@ -6,7 +6,8 @@
 #
 # Only the hosts listed here are managed for now. Entries made by hand in the
 # GUI (switch-01, pve-01, pve-02, unifi) stay manual until they're imported.
-# DHCP ranges are manual too: the provider can't manage them.
+# DHCP ranges are manual too: the provider can't manage them. Set every range
+# to module.globals.dhcp_ranges (.100-.199); static hosts stay below .100.
 
 locals {
   dnsmasq_managed  = ["homeassist", "sensorpush"]
@@ -31,4 +32,15 @@ resource "opnsense_dnsmasq_host" "this" {
   ip_addresses       = [each.value.ip]
   hardware_addresses = length(each.value.macs) > 0 ? each.value.macs : null
   description        = "Managed by barn (stacks/opnsense)"
+}
+
+# Static addresses must stay out of the DHCP range, or Dnsmasq can hand the
+# same address to another client.
+check "static_hosts_outside_dhcp" {
+  assert {
+    condition = alltrue([
+      for h, ip in local.hosts : tonumber(split(".", ip)[3]) < 100
+    ])
+    error_message = "Static hosts must use .2-.99; .100-.199 is the DHCP range: ${join(", ", [for h, ip in local.hosts : "${h}=${ip}" if tonumber(split(".", ip)[3]) >= 100])}"
+  }
 }
