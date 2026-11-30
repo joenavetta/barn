@@ -16,6 +16,20 @@ is deferred; delete it in the PR that finishes it.
   - Decide: the Cloudflare token. A new DNS-edit-only token for cowshed.cc,
     e.g. `proxmox.acme.cloudflare`, is the suggestion.
 
+## Storage
+
+- [ ] **Rebuild the Synology as SHR-2.** Follow
+  [docs/synology-rebuild.md](docs/synology-rebuild.md): copy Volume 1 to USB
+  and check B2, replace the RAID 5 pool and three volumes with one SHR-2 pool
+  and one Btrfs volume, restore the photos, relink Hyper Backup, reinstall
+  Surveillance Station, schedule scrubs and SMART tests.
+  - Decide: keep or drop the `backup`, `homes`, `NetBackup` and
+    `personal-backups` shares.
+  - Optional: 4 GB SO-DIMM for 6 GB RAM.
+- [ ] **Proxmox backups through PBS.** Once Proxmox Backup Server is on pve-02,
+  serve `vm-backups` to it over NFS as a second datastore with a sync job
+  (section 9 of the rebuild doc).
+
 ## Terraform globals
 
 - [ ] **Cloudflare item name mismatch.** Globals reads
