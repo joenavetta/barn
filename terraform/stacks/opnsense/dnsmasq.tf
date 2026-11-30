@@ -1,20 +1,28 @@
 # DHCP reservations and DNS names in Dnsmasq. Unbound forwards home.cowshed.cc
 # to Dnsmasq (10.42.1.1:53053), so these names resolve for every client.
 #
+# A host with a MAC gets a DHCP reservation; a host that sets its own static
+# address (dnsmasq_dns_only) gets a DNS name only.
+#
 # Only the hosts listed here are managed for now. Entries made by hand in the
 # GUI (switch-01, pve-01, pve-02, unifi) stay manual until they're imported.
-# DHCP ranges are manual too: the provider can't manage them.
+# DHCP ranges are manual too: the provider can't manage them. Set every range
+# to module.globals.dhcp_ranges (.100-.199); static hosts stay below .100.
 
 locals {
-  dnsmasq_managed = ["homeassist", "sensorpush"]
+  dnsmasq_managed  = ["homeassist", "sensorpush", "joe-mac"]
+  dnsmasq_dns_only = ["synology"] # static in DSM
 
-  # Reserve only once the MAC is known (module.globals.macs).
-  dnsmasq_hosts = {
-    for h in local.dnsmasq_managed : h => {
-      ip  = local.hosts[h]
-      mac = module.globals.macs[h]
-    } if module.globals.macs[h] != ""
-  }
+  dnsmasq_hosts = merge(
+    # Reserve only once the MAC is known (module.globals.macs).
+    {
+      for h in local.dnsmasq_managed : h => {
+        ip   = local.hosts[h]
+        macs = [module.globals.macs[h]]
+      } if module.globals.macs[h] != ""
+    },
+    { for h in local.dnsmasq_dns_only : h => { ip = local.hosts[h], macs = [] } },
+  )
 }
 
 resource "opnsense_dnsmasq_host" "this" {
@@ -22,6 +30,17 @@ resource "opnsense_dnsmasq_host" "this" {
   hostname           = each.key
   domain             = module.globals.internal_domain
   ip_addresses       = [each.value.ip]
-  hardware_addresses = [each.value.mac]
+  hardware_addresses = length(each.value.macs) > 0 ? each.value.macs : null
   description        = "Managed by barn (stacks/opnsense)"
+}
+
+# Static addresses must stay out of the DHCP range, or Dnsmasq can hand the
+# same address to another client.
+check "static_hosts_outside_dhcp" {
+  assert {
+    condition = alltrue([
+      for h, ip in local.hosts : tonumber(split(".", ip)[3]) < 100
+    ])
+    error_message = "Static hosts must use .2-.99; .100-.199 is the DHCP range: ${join(", ", [for h, ip in local.hosts : "${h}=${ip}" if tonumber(split(".", ip)[3]) >= 100])}"
+  }
 }

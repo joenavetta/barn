@@ -53,7 +53,7 @@ resource "opnsense_firewall_alias" "host" {
 resource "opnsense_firewall_alias" "admin_devices" {
   name        = "h_admin_devices"
   type        = "host"
-  content     = var.admin_devices
+  content     = [for h in var.admin_devices : local.hosts[h]]
   description = "Admin laptops/phones on Trusted"
 }
 

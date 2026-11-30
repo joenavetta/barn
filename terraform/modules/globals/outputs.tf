@@ -37,13 +37,25 @@ output "proxmox_nodes" {
   }
 }
 
+# Addressing, the same in every VLAN: .1 is the OPNsense gateway, .2-.99 are
+# static (the hosts map below, as DHCP reservations or set on the device), and
+# .100-.199 is the Dnsmasq DHCP range (dhcp_ranges). .200-.254 are spare.
+output "dhcp_ranges" {
+  description = "Dnsmasq DHCP range per network, from .100 to .199. Set by hand in OPNsense: the provider can't manage ranges"
+  value = {
+    for k, n in local.networks : k => {
+      start = cidrhost(n.cidr, 100)
+      end   = cidrhost(n.cidr, 199)
+    }
+  }
+}
+
 # One /24 per VLAN: 10.42.<vlan>.0/24, gateway .1 on OPNsense. Management is
 # the untagged (native) network on every trunk, which UniFi calls "Default".
 # 10.42.x is unusual enough not to collide with the 192.168.x / 10.0.x LANs
 # admins connect from when they use the subnet router away from home.
-output "networks" {
-  description = "VLANs: id, subnet, and whether the gateway lets them reach the internet"
-  value = {
+locals {
+  networks = {
     mgmt     = { vlan = 1, name = "Management", cidr = "10.42.1.0/24", gateway = "10.42.1.1", internet = true, native = true }
     trusted  = { vlan = 20, name = "Trusted", cidr = "10.42.20.0/24", gateway = "10.42.20.1", internet = true, native = false }
     servers  = { vlan = 30, name = "Servers", cidr = "10.42.30.0/24", gateway = "10.42.30.1", internet = true, native = false }
@@ -55,6 +67,11 @@ output "networks" {
   }
 }
 
+output "networks" {
+  description = "VLANs: id, subnet, and whether the gateway lets them reach the internet"
+  value       = local.networks
+}
+
 # Static addresses (DHCP reservations on OPNsense, or static in the guest).
 output "hosts" {
   value = {
@@ -63,7 +80,7 @@ output "hosts" {
     unifi      = "10.42.1.5" # UniFi OS Server VM on pve-01, kept in Management next to the devices it adopts
     pve-01     = "10.42.1.21"
     pve-02     = "10.42.1.22"
-    synology   = "10.42.30.10"
+    synology   = "10.42.1.10" # DS420+, static in DSM. On Management until the Servers VLAN exists, then 10.42.30.10
     smtp       = "10.42.30.25"
     authentik  = "10.42.30.30"
     mealie     = "10.42.30.31" # Docker host
@@ -75,6 +92,7 @@ output "hosts" {
     dns-01     = "10.42.30.53" # AdGuard + Unbound on pve-01
     dns-02     = "10.42.30.54" # AdGuard + Unbound on pve-02
     caddy      = "10.42.35.10" # reverse proxy, also tag:proxy on the tailnet
+    joe-mac    = "10.42.20.10" # Joe's Mac on cowshed Wi-Fi (Trusted), an admin device
     homeassist = "10.42.40.10" # HA Yellow
     sensorpush = "10.42.40.11" # SensorPush gateway (wired)
     exit       = "10.42.70.10" # Tailscale exit node LXC
@@ -85,6 +103,7 @@ output "hosts" {
 # here gets a Dnsmasq reservation from stacks/opnsense; leave it "" until known.
 output "macs" {
   value = {
+    joe-mac    = "5c:e9:1e:98:ac:6a" # Wi-Fi; Private Wi-Fi Address must stay Off (or Fixed) for cowshed
     homeassist = "d8:3a:dd:63:6d:03" # HA Yellow: Settings > System > Network, or the switch port in UniFi
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
   }

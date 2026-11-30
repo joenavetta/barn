@@ -10,6 +10,17 @@ exist (IoT first), and rules apply only to interfaces listed in `interfaces`.
 Management (`lan`) stays out of `interfaces` until the cutover, so OPNsense's
 default "LAN to any" rule keeps admin access to every VLAN until then.
 
+## Addressing
+
+Every VLAN uses the same layout: .1 is the gateway, .2-.99 are static (the
+`hosts` map in `modules/globals`, as Dnsmasq reservations or set on the
+device), and .100-.199 is the DHCP range (`dhcp_ranges` in `modules/globals`).
+A `check` in `dnsmasq.tf` warns on plan if a static host lands in the range.
+
+The provider can't manage Dnsmasq DHCP ranges, so set them by hand under
+Services > Dnsmasq DNS & DHCP > DHCP ranges. Management (LAN) is
+10.42.1.100 to 10.42.1.199.
+
 ## First apply: IoT (VLAN 40)
 
 1. Create an OPNsense API user (System > Access > Users, with an API key) and
@@ -64,9 +75,10 @@ when they come up.
 4. Check that Firewall > Rules > Trusted, Guest and Cameras have the automatic DHCP
    allow rule.
 
-`admin_devices` is still empty, so no phone or laptop on Trusted can reach
-Management yet. Admin work stays on a wired Management port (or Tailscale)
-until those devices get reservations.
+`admin_devices` lists the Trusted devices that may reach Management, Servers
+and Cameras, by their key in the globals `hosts` map (`joe-mac` for now). Each
+needs a reservation: put its Wi-Fi MAC in globals `macs`, with Private Wi-Fi
+Address set to Off (or Fixed) for cowshed so the MAC doesn't change.
 
 Not here yet: Kea, mDNS repeater (os-mdns-repeater: Trusted <-> IoT), the
 Tailscale plugin settings (GUI only), DHCP ranges (the provider can't manage
