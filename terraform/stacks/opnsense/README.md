@@ -19,8 +19,7 @@ A `check` in `dnsmasq.tf` warns on plan if a static host lands in the range.
 
 The provider can't manage Dnsmasq DHCP ranges, so set them by hand under
 Services > Dnsmasq DNS & DHCP > DHCP ranges. Management (LAN) is
-10.42.1.100 to 10.42.1.199: edit the existing LAN range to match rather than
-adding a second one.
+10.42.1.100 to 10.42.1.199.
 
 ## First apply: IoT (VLAN 40)
 
