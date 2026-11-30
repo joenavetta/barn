@@ -103,7 +103,7 @@ output "hosts" {
 # here gets a Dnsmasq reservation from stacks/opnsense; leave it "" until known.
 output "macs" {
   value = {
-    joe-mac    = "" # Wi-Fi MAC with Private Wi-Fi Address Off (or Fixed) for cowshed
+    joe-mac    = "5c:e9:1e:98:ac:6a" # Wi-Fi; Private Wi-Fi Address must stay Off (or Fixed) for cowshed
     homeassist = "d8:3a:dd:63:6d:03" # HA Yellow: Settings > System > Network, or the switch port in UniFi
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
   }
