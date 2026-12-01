@@ -81,6 +81,7 @@ output "hosts" {
     pve-01     = "10.42.1.21"
     pve-02     = "10.42.1.22"
     pve-01-amt = "10.42.1.31" # Intel AMT on pve-01's 2.5GbE i226-LM port, static in MEBx (shares the host's MAC)
+    pve-02-amt = "10.42.1.32" # Intel AMT on pve-02's onboard I219-LM (eno1), static in MEBx (shares the host's MAC)
     synology   = "10.42.1.10" # DS420+, static in DSM. On Management until the Servers VLAN exists, then 10.42.30.10
     smtp       = "10.42.30.25"
     authentik  = "10.42.30.30"
