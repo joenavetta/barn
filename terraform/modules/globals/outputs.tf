@@ -80,6 +80,7 @@ output "hosts" {
     unifi      = "10.42.1.5" # UniFi OS Server VM on pve-01, kept in Management next to the devices it adopts
     pve-01     = "10.42.1.21"
     pve-02     = "10.42.1.22"
+    pve-01-amt = "10.42.1.31" # Intel AMT on pve-01's 2.5GbE i226-LM port, static in MEBx (shares the host's MAC)
     synology   = "10.42.1.10" # DS420+, static in DSM. On Management until the Servers VLAN exists, then 10.42.30.10
     smtp       = "10.42.30.25"
     authentik  = "10.42.30.30"
