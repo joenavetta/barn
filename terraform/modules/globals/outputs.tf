@@ -95,6 +95,7 @@ output "hosts" {
     joe-mac    = "10.42.20.10" # Joe's Mac on cowshed Wi-Fi (Trusted), an admin device
     homeassist = "10.42.40.10" # HA Yellow
     sensorpush = "10.42.40.11" # SensorPush gateway (wired)
+    appletv    = "10.42.40.12" # Apple TV: HomeKit home hub + Thread border router, next to the accessories on IoT
     exit       = "10.42.70.10" # Tailscale exit node LXC
   }
 }
@@ -106,6 +107,7 @@ output "macs" {
     joe-mac    = "5c:e9:1e:98:ac:6a" # Wi-Fi; Private Wi-Fi Address must stay Off (or Fixed) for cowshed
     homeassist = "d8:3a:dd:63:6d:03" # HA Yellow: Settings > System > Network, or the switch port in UniFi
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
+    appletv    = "" # Settings > General > About: Ethernet if wired, Wi-Fi Address if on cowshed-iot
   }
 }
 

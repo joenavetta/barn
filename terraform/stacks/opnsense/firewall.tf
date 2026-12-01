@@ -20,6 +20,9 @@ locals {
   dns_on_gateway = true
   dns_dst        = local.dns_on_gateway ? "(self)" : local.h.dns
 
+  # mDNS multicast group (IPv4; the repeater plugin doesn't do IPv6).
+  mdns = "224.0.0.251"
+
   rules = [
     # Management: infra devices and Proxmox hosts
     { iface = "mgmt", desc = "Mgmt to DNS", src = local.a.mgmt, dst = local.dns_dst, proto = "TCP/UDP", port = local.p.dns },
@@ -30,6 +33,10 @@ locals {
     # Trusted: family laptops and phones at home
     { iface = "trusted", desc = "Trusted to DNS", src = local.a.trusted, dst = local.dns_dst, proto = "TCP/UDP", port = local.p.dns },
     { iface = "trusted", desc = "Trusted to reverse proxy", src = local.a.trusted, dst = local.h.caddy, proto = "TCP", port = local.p.web },
+    # Stateful: replies come back, but IoT can never open a connection into
+    # Trusted. That covers the Home app talking to the Apple TV hub and AirPlay
+    # to it. If AirPlay mirroring stalls, look for Apple TV -> Trusted in the
+    # IoT block log before adding anything.
     { iface = "trusted", desc = "Trusted to IoT (HomeKit, casting)", src = local.a.trusted, dst = local.a.iot },
     { iface = "trusted", desc = "Admin devices to Management", src = opnsense_firewall_alias.admin_devices.name, dst = local.a.mgmt },
     { iface = "trusted", desc = "Admin devices to Servers", src = opnsense_firewall_alias.admin_devices.name, dst = local.a.servers },
@@ -69,6 +76,14 @@ locals {
     { iface = "tailscale", desc = "Tailnet to Management", src = "100.64.0.0/10", dst = local.a.mgmt },
     { iface = "tailscale", desc = "Tailnet to Servers", src = "100.64.0.0/10", dst = local.a.servers },
     { iface = "tailscale", desc = "Tailnet to IoT", src = "100.64.0.0/10", dst = local.a.iot },
+
+    # mDNS into the os-mdns-repeater on the gateway, which repeats Bonjour
+    # between Trusted and IoT (AirPlay, HomeKit, the Apple TV hub). Without
+    # these the logged block drops the queries before the repeater sees them.
+    # Kept at the end of the list: rule keys carry their index, so inserting
+    # them higher up would recreate every rule after them.
+    { iface = "trusted", desc = "Trusted mDNS to repeater", src = local.a.trusted, dst = local.mdns, proto = "UDP", port = "5353" },
+    { iface = "iot", desc = "IoT mDNS to repeater", src = local.a.iot, dst = local.mdns, proto = "UDP", port = "5353" },
   ]
 
   # Same attributes on every rule, so they fit one map type.
