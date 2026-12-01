@@ -1,4 +1,4 @@
-"""Item titles, categories and tags, as documented in docs/secrets.md."""
+"""Item titles, categories and tags: <service>.<subsystem>.<name>."""
 
 from __future__ import annotations
 

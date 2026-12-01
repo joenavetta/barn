@@ -99,7 +99,7 @@ async def _connect_service_account(token: str) -> Client:
         raise SystemExit(
             f"error: can't sign in to 1Password with the service account token ({e}). "
             "It may have expired or been revoked: make a new one and store it in the "
-            "Keychain (docs/1password-service-account.md), or run once with "
+            "Keychain, or run once with "
             "BARN_OP_AUTH=desktop to use the 1Password app instead."
         ) from e
 

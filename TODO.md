@@ -19,7 +19,7 @@ is deferred; delete it in the PR that finishes it.
 ## Storage
 
 - [ ] **Rebuild the Synology as SHR-2.** Follow
-  [docs/synology-rebuild.md](docs/synology-rebuild.md): copy Volume 1 to USB
+  `synology-rebuild.md` in `~/Projects/NetworkUpgrade`: copy Volume 1 to USB
   and check B2, replace the RAID 5 pool and three volumes with one SHR-2 pool
   and one Btrfs volume, restore the photos, relink Hyper Backup, reinstall
   Surveillance Station, schedule scrubs and SMART tests.
@@ -35,8 +35,7 @@ is deferred; delete it in the PR that finishes it.
 - [ ] **Cloudflare item name mismatch.** Globals reads
   `terraform.cloudflare.default`, but the vault item is
   `terraform.cloudflare.dns`. Rename one of them before running the
-  cloudflare stack. `docs/secrets.md` has the same old names
-  (`terraform.cloudflare.default`, `caddy.acme.dns01`).
+  cloudflare stack.
 
 ## OPNsense DNS and DHCP
 

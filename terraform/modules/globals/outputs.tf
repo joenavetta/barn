@@ -12,7 +12,7 @@ output "internal_domain" {
 }
 
 output "onepassword" {
-  description = "Vault and item titles Terraform reads secrets from (naming: docs/secrets.md)"
+  description = "Vault and item titles Terraform reads secrets from (naming: <service>.<subsystem>.<name>)"
   value = {
     vault = "Home Infrastructure"
     items = {

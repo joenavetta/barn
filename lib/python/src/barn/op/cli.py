@@ -1,4 +1,4 @@
-"""barn-op: create and list 1Password items that follow docs/secrets.md.
+"""barn-op: create and list 1Password items named <service>.<subsystem>.<name>.
 
     barn-op new-item <category> <service>.<subsystem>.<name> --target T --description "..."
     barn-op list-items [--service S] [--subsystem S] [--category C] [--target T] [--json]
@@ -308,7 +308,7 @@ def cmd_completion(args: argparse.Namespace) -> int:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="barn-op",
-        description="Create and list 1Password items that follow docs/secrets.md "
+        description="Create and list 1Password items named <service>.<subsystem>.<name> "
         "(desktop app auth).",
     )
     sub = p.add_subparsers(dest="command", required=True, metavar="<command>")

@@ -8,7 +8,7 @@
 #   - OP_SERVICE_ACCOUNT_TOKEN, the read-only service account token from the
 #     macOS Keychain (generic password, service "barn.op.service-account"), or
 #   - OP_ACCOUNT, for the desktop app (Touch ID), when there's no token.
-# See docs/1password-service-account.md. Plain sh syntax, so zsh and bash both work.
+# Plain sh syntax, so zsh and bash both work.
 
 if [ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ] && command -v security >/dev/null 2>&1; then
   OP_SERVICE_ACCOUNT_TOKEN=$(security find-generic-password -s "${BARN_OP_KEYCHAIN_SERVICE:-barn.op.service-account}" -w 2>/dev/null) || OP_SERVICE_ACCOUNT_TOKEN=
