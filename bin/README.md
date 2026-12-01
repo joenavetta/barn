@@ -12,9 +12,9 @@ export PATH="$HOME/src/github.com/joenavetta/barn/bin:$PATH"   # e.g. in ~/.zshr
 
 | Command | What it does |
 |---------|--------------|
-| `barn-cf rotate <item> [--dry-run] [--skip-push]` | Roll a Cloudflare account API token (same token and permissions, new secret; the old one dies at once), save it to the 1Password item, and push it to its consumer. See [docs/barn-cf.md](../docs/barn-cf.md). |
+| `barn-cf rotate <item> [--dry-run] [--skip-push]` | Roll a Cloudflare account API token (same token and permissions, new secret; the old one dies at once), save it to the 1Password item, and push it to its consumer. |
 | `barn-cf link <item> --account-id ID` / `barn-cf show <item>` | Record a token's account ID and token ID on its item (once); show its name, status and last rotation. |
-| `barn-op new-item <category> <service>.<subsystem>.<name> --target T --description "..."` | Create a 1Password item following [docs/secrets.md](../docs/secrets.md). The name can also be three words (`proxmox smtp notifications`); this works for every barn-op and barn-cf command that takes an item. Category is `Login`, `Password`, `SshKey` or `ApiCredentials` (any case), and each has its own options: `barn-op new-item login --help`. `--dry-run` shows what it would create. |
+| `barn-op new-item <category> <service>.<subsystem>.<name> --target T --description "..."` | Create a 1Password item named `<service>.<subsystem>.<name>`. The name can also be three words (`proxmox smtp notifications`); this works for every barn-op and barn-cf command that takes an item. Category is `Login`, `Password`, `SshKey` or `ApiCredentials` (any case), and each has its own options: `barn-op new-item login --help`. `--dry-run` shows what it would create. |
 | `barn-op list-items [--service S] [--subsystem S] [--category C] [--target T] [--json]` | List items in the vault with their category and target (titles and tags only, no secrets). |
 | `barn-op proxmox-token <node>` | Create the Terraform user, role, and token on a Proxmox node over SSH and store it as `terraform.proxmox.<node>`. |
 | `barn-op completion {zsh,bash}` | Print a shell completion script (see below). |
@@ -22,7 +22,7 @@ export PATH="$HOME/src/github.com/joenavetta/barn/bin:$PATH"   # e.g. in ~/.zshr
 
 `barn-op` and `barn-cf` use the [1Password Python SDK](https://github.com/1Password/onepassword-sdk-python).
 If a read-only 1Password service account token is set up (in the macOS
-Keychain, see [docs/1password-service-account.md](../docs/1password-service-account.md)),
+Keychain),
 commands that only read use it and there's no prompt. Commands that create or
 update items (`new-item`, `proxmox-token`, `barn-cf rotate` and `link`), and
 every command when there's no token, use desktop app auth with a Touch ID

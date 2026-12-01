@@ -7,8 +7,7 @@
   from the 1Password `Home Infrastructure` vault via the `onepassword` provider.
   The provider takes its credentials from the environment: the read-only
   service account token, or the desktop app (Touch ID) without one. Source
-  `lib/shell/op-env.sh` from `~/.zshrc` to set them; see
-  [docs/1password-service-account.md](../docs/1password-service-account.md).
+  `lib/shell/op-env.sh` from `~/.zshrc` to set them.
   Nothing secret goes in `.tf` files or tfvars.
 - Proxmox uses [`bpg/proxmox`](https://registry.terraform.io/providers/bpg/proxmox/latest).
 
@@ -16,7 +15,7 @@
 
 1. `mkdir stacks/<name>` with `backend.tf` (unique `prefix`), `providers.tf`
    (load `globals`, fetch the credential, configure the provider), `main.tf`.
-2. Add its 1Password item title to `modules/globals` (naming: [docs/secrets.md](../docs/secrets.md)).
+2. Add its 1Password item title to `modules/globals` (naming: `<service>.<subsystem>.<name>`).
 3. `terraform init -backend-config=../../backend.hcl`.
 
 ## State
