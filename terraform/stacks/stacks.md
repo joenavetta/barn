@@ -17,6 +17,7 @@
 | [Proxmox Backup Server](https://github.com/proxmox/proxmox-backup)      | Deduplicated backups for Proxmox guests     |
 | [Proxmox VE](https://github.com/proxmox/pve-manager)                    | VM and container hypervisor                 |
 | [Suricata](https://github.com/OISF/suricata)                            | Network IDS/IPS                             |
+| [Synology DSM](https://www.synology.com/en-global/dsm)                  | NAS packages on the DS420+ (DiskStation)    |
 | [Tailscale](https://github.com/tailscale/tailscale)                     | WireGuard mesh VPN and exit node            |
 | [Unbound](https://github.com/NLnetLabs/unbound)                         | Recursive, validating DNS resolver          |
 | [UniFi OS Server](https://help.ui.com/hc/en-us/articles/34210126298775) | Self-hosted UniFi console for UniFi Network |
