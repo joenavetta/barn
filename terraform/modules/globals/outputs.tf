@@ -61,6 +61,7 @@ locals {
     servers  = { vlan = 30, name = "Servers", cidr = "10.42.30.0/24", gateway = "10.42.30.1", internet = true, native = false }
     proxy    = { vlan = 35, name = "Proxy", cidr = "10.42.35.0/24", gateway = "10.42.35.1", internet = true, native = false }
     iot      = { vlan = 40, name = "IoT", cidr = "10.42.40.0/24", gateway = "10.42.40.1", internet = true, native = false }
+    local    = { vlan = 45, name = "Local", cidr = "10.42.45.0/24", gateway = "10.42.45.1", internet = false, native = false } # printers and other LAN-only devices
     cameras  = { vlan = 50, name = "Cameras", cidr = "10.42.50.0/24", gateway = "10.42.50.1", internet = false, native = false }
     guest    = { vlan = 60, name = "Guest", cidr = "10.42.60.0/24", gateway = "10.42.60.1", internet = true, native = false }
     exitnode = { vlan = 70, name = "Exit", cidr = "10.42.70.0/24", gateway = "10.42.70.1", internet = true, native = false }
@@ -97,6 +98,7 @@ output "hosts" {
     sensorpush = "10.42.40.11" # SensorPush gateway (wired)
     appletv    = "10.42.40.12" # Apple TV: HomeKit home hub + Thread border router, next to the accessories on IoT
     lutron     = "10.42.40.13" # Lutron Caseta Smart Bridge (wired, switch-01 port 6)
+    printer    = "10.42.45.10" # printer (wired, switch-01 port 5) on Local: no internet. Wi-Fi off
     exit       = "10.42.70.10" # Tailscale exit node LXC
   }
 }
@@ -110,6 +112,7 @@ output "macs" {
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
     appletv    = "c0:95:6d:4d:ed:55" # Wi-Fi Address (Settings > General > About); stays on cowshed-iot, not wired. Private Wi-Fi Address Off
     lutron     = "00:0f:e7:83:2a:e5" # label underneath the bridge
+    printer    = "b0:68:e6:30:3a:87" # wired Ethernet MAC
   }
 }
 

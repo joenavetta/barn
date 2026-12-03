@@ -84,6 +84,15 @@ locals {
     # them higher up would recreate every rule after them.
     { iface = "trusted", desc = "Trusted mDNS to repeater", src = local.a.trusted, dst = local.mdns, proto = "UDP", port = "5353" },
     { iface = "iot", desc = "IoT mDNS to repeater", src = local.a.iot, dst = local.mdns, proto = "UDP", port = "5353" },
+
+    # Local: printers and other devices Trusted uses that never need the
+    # internet. Stateful, like Trusted to IoT: Trusted can print (IPP/AirPrint,
+    # 9100) and open the web UI, and Local can't open anything back. No DNS
+    # and no internet, so firmware updates are done by hand. Scan-to-computer
+    # (printer pushes to a Mac) would need a narrow Local -> Trusted rule.
+    { iface = "trusted", desc = "Trusted to Local (printing)", src = local.a.trusted, dst = local.a.local },
+    { iface = "local", desc = "Local NTP from gateway", src = local.a.local, dst = "(self)", proto = "UDP", port = "123" },
+    { iface = "local", desc = "Local mDNS to repeater", src = local.a.local, dst = local.mdns, proto = "UDP", port = "5353" },
   ]
 
   # Same attributes on every rule, so they fit one map type.

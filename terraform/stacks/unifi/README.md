@@ -80,6 +80,8 @@ ap-01..03, and assigns the port profiles:
 | 1 | OPNsense (igc0) | Trunk: gateway |
 | 2 | pve-02 | Trunk: proxmox |
 | 4 | pve-01 | Trunk: proxmox |
+| 5 | Printer | Access: local |
+| 6 | Lutron bridge | Access: iot |
 | 7 | SensorPush | Access: iot |
 | 8 | Home Assistant | Access: iot |
 | 20-22 | ap-01..03 | Trunk: AP |

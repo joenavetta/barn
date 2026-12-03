@@ -109,6 +109,33 @@ new Matter device fails at the last step, join the phone to cowshed-iot for
 the pairing and switch back after. Home Assistant is on IoT too, so its Matter
 server reaches Thread devices directly.
 
+## Local (VLAN 45): the printer
+
+Local is for devices Trusted uses that never need the internet, starting
+with the wired printer (10.42.45.10, switch-01 port 5, Wi-Fi off). VLAN 60
+was the first idea, but Guest already has it. Rules on Local: NTP from the
+gateway and mDNS to the repeater, then a logged block, so no DNS and no
+internet. Trusted reaches it with a stateful "Trusted to Local" rule, so
+printing and the web UI work and the printer can't open anything back.
+Scan-to-computer would need a narrow Local -> Trusted rule.
+
+1. `terraform apply` here. This creates `vlan0.45`, the `net_local` alias,
+   the printer's Dnsmasq reservation and the Trusted to Local rule.
+2. In the GUI:
+   - Interfaces > Assignments: add `vlan0.45` as "Local" with static IPv4
+     10.42.45.1/24, and enable it.
+   - Services > Dnsmasq DNS & DHCP > General: add Local to Interfaces.
+   - Dnsmasq > DHCP ranges: Local, 10.42.45.100 to 10.42.45.199. Press Apply.
+   - Services > MDNS Repeater: add Local to Interfaces (Trusted, IoT, Local),
+     so Macs and phones find the printer over AirPrint.
+3. Uncomment `local` in `interfaces` with the identifier it got (`optN`) and
+   apply again. The plan should only add "Local NTP from gateway", "Local
+   mDNS to repeater" and the Local block rule.
+4. Apply the unifi stack (Local network, "Access: local", port 5), then
+   power-cycle the printer or replug its cable so it asks for a new address.
+5. Check Firewall > Rules > Local has the automatic DHCP allow rule, and
+   set the printer's NTP server to 10.42.45.1 if it has the setting.
+
 Not here yet: Kea, the
 Tailscale plugin settings (GUI only), DHCP ranges (the provider can't manage
 them), and importing the hand-made Dnsmasq hosts.

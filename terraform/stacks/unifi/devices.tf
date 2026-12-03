@@ -21,6 +21,7 @@ locals {
     1  = { name = "opnsense", profile = "Trunk: gateway" }
     2  = { name = "pve-02", profile = "Trunk: proxmox" }
     4  = { name = "pve-01", profile = "Trunk: proxmox" }
+    5  = { name = "printer", profile = "Access: local" }
     6  = { name = "lutron", profile = "Access: iot" }
     7  = { name = "sensorpush", profile = "Access: iot" }
     8  = { name = "homeassist", profile = "Access: iot" }
