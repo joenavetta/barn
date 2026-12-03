@@ -123,7 +123,9 @@ Scan-to-computer would need a narrow Local -> Trusted rule.
    the printer's Dnsmasq reservation and the Trusted to Local rule.
 2. In the GUI:
    - Interfaces > Assignments: add `vlan0.45` as "Local" with static IPv4
-     10.42.45.1/24, and enable it.
+     10.42.45.1/24, and tick **Enable Interface**. A new assignment starts
+     disabled, and a disabled interface drops all traffic silently (no
+     DHCP, nothing in a packet capture).
    - Services > Dnsmasq DNS & DHCP > General: add Local to Interfaces.
    - Dnsmasq > DHCP ranges: Local, 10.42.45.100 to 10.42.45.199. Press Apply.
    - Services > MDNS Repeater: add Local to Interfaces (Trusted, IoT, Local),
