@@ -112,7 +112,7 @@ output "macs" {
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
     appletv    = "c0:95:6d:4d:ed:55" # Wi-Fi Address (Settings > General > About); stays on cowshed-iot, not wired. Private Wi-Fi Address Off
     lutron     = "00:0f:e7:83:2a:e5" # label underneath the bridge
-    printer    = "b0:68:e6:30:3a:87" # wired Ethernet MAC
+    printer    = "f8:b4:6a:10:e8:4f" # wired Ethernet MAC (Wi-Fi is b0:68:e6:30:3a:87, and off)
   }
 }
 
