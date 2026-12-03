@@ -26,7 +26,7 @@ variable "interfaces" {
     trusted = "opt2" # vlan0.20, assigned 2026-11-25
     cameras = "opt3" # vlan0.50, assigned 2026-11-25
     guest   = "opt4" # vlan0.60, assigned 2026-11-25
-    # local   = "optN" # vlan0.45: uncomment with the identifier it gets
+    local   = "opt5" # vlan0.45, assigned 2026-12-03
     # mgmt      = "lan"
     # servers, proxy, exitnode = "optN" as they move
     # tailscale = "optN"   # the tailscale0 device from the os-tailscale plugin
