@@ -96,6 +96,7 @@ output "hosts" {
     homeassist = "10.42.40.10" # HA Yellow
     sensorpush = "10.42.40.11" # SensorPush gateway (wired)
     appletv    = "10.42.40.12" # Apple TV: HomeKit home hub + Thread border router, next to the accessories on IoT
+    lutron     = "10.42.40.13" # Lutron Caseta Smart Bridge (wired, switch-01 port 6)
     exit       = "10.42.70.10" # Tailscale exit node LXC
   }
 }
@@ -108,6 +109,7 @@ output "macs" {
     homeassist = "d8:3a:dd:63:6d:03" # HA Yellow: Settings > System > Network, or the switch port in UniFi
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
     appletv    = "c0:95:6d:4d:ed:55" # Wi-Fi Address (Settings > General > About); stays on cowshed-iot, not wired. Private Wi-Fi Address Off
+    lutron     = "00:0f:e7:83:2a:e5" # label underneath the bridge
   }
 }
 
