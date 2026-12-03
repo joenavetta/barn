@@ -107,7 +107,7 @@ output "macs" {
     joe-mac    = "5c:e9:1e:98:ac:6a" # Wi-Fi; Private Wi-Fi Address must stay Off (or Fixed) for cowshed
     homeassist = "d8:3a:dd:63:6d:03" # HA Yellow: Settings > System > Network, or the switch port in UniFi
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
-    appletv    = "" # Ethernet Address (Settings > General > About), not Wi-Fi: it gets wired the week of 2026-12-01; on cowshed-iot (DHCP) until then
+    appletv    = "" # Wi-Fi Address (Settings > General > About); stays on cowshed-iot, not wired. Private Wi-Fi Address Off
   }
 }
 
