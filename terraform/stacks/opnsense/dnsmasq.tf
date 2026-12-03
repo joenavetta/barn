@@ -10,7 +10,12 @@
 # to module.globals.dhcp_ranges (.100-.199); static hosts stay below .100.
 
 locals {
-  dnsmasq_managed  = ["homeassist", "sensorpush", "joe-mac", "appletv", "lutron", "printer"]
+  dnsmasq_managed = [
+    "homeassist", "sensorpush", "joe-mac", "appletv", "lutron", "printer",
+    # Cameras VLAN
+    "porch-camera", "garage-camera", "family-room-camera", "basement-workshop-camera",
+    "driveway-camera", "back-deck-camera", "screened-porch-camera",
+  ]
   dnsmasq_dns_only = ["synology", "pve-01-amt", "pve-02-amt"] # static in DSM / MEBx
 
   dnsmasq_hosts = merge(
