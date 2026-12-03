@@ -7,7 +7,7 @@ variable "trunk_parent" {
 variable "networks_enabled" {
   description = "Tagged networks (module.globals.networks keys) whose VLAN devices exist. Add one at a time during the cutover"
   type        = list(string)
-  default     = ["iot", "trusted", "guest", "cameras"]
+  default     = ["iot", "trusted", "guest", "cameras", "local"]
 }
 
 # The OPNsense API can create VLAN devices but cannot assign them to interfaces.
@@ -26,6 +26,7 @@ variable "interfaces" {
     trusted = "opt2" # vlan0.20, assigned 2026-11-25
     cameras = "opt3" # vlan0.50, assigned 2026-11-25
     guest   = "opt4" # vlan0.60, assigned 2026-11-25
+    local   = "opt5" # vlan0.45, assigned 2026-12-03
     # mgmt      = "lan"
     # servers, proxy, exitnode = "optN" as they move
     # tailscale = "optN"   # the tailscale0 device from the os-tailscale plugin

@@ -80,6 +80,69 @@ and Cameras, by their key in the globals `hosts` map (`joe-mac` for now). Each
 needs a reservation: put its Wi-Fi MAC in globals `macs`, with Private Wi-Fi
 Address set to Off (or Fixed) for cowshed so the MAC doesn't change.
 
-Not here yet: Kea, mDNS repeater (os-mdns-repeater: Trusted <-> IoT), the
+## mDNS repeater (Trusted <-> IoT)
+
+The Apple TV is the HomeKit home hub and Thread border router, so it lives on
+IoT with the accessories. Phones and Macs on Trusted find it, and anything
+else on IoT that speaks Bonjour (AirPlay, HomeKit), through the
+os-mdns-repeater plugin. The provider can't manage plugins, so this is GUI
+only:
+
+1. System > Firmware > Plugins: install `os-mdns-repeater`.
+2. Services > MDNS Repeater: Enable, Interfaces = Trusted and IoT (only those
+   two; Guest and Cameras stay dark), Save. Then **restart** the service
+   (Services > MDNS Repeater, or the restart icon on the dashboard). It reads
+   its interface list only at start, so an interface added later stays dark
+   until a restart.
+3. `terraform apply` adds "Trusted mDNS to repeater" and "IoT mDNS to
+   repeater" (UDP 5353 to 224.0.0.251). Without them the logged block on each
+   interface drops the queries before the repeater sees them.
+
+The existing "Trusted to IoT" rule is stateful, so the Home app and AirPlay
+work from Trusted while IoT still can't open anything into Trusted. If AirPlay
+mirroring stalls, check Firewall > Log Files > Live View for blocks from the
+Apple TV (10.42.40.12) to Trusted, and add a narrow rule only for what shows
+up.
+
+The repeater is IPv4 only. That's enough for AirPlay and HomeKit discovery.
+Thread and Matter devices are IPv6, and IoT has no routed IPv6, so a phone on
+Trusted reaches them through the Apple TV hub rather than directly. Day-to-day
+control from Trusted (and away from home) goes through the hub. If pairing a
+new Matter device fails at the last step, join the phone to cowshed-iot for
+the pairing and switch back after. Home Assistant is on IoT too, so its Matter
+server reaches Thread devices directly.
+
+## Local (VLAN 45): the printer
+
+Local is for devices Trusted uses that never need the internet, starting
+with the wired printer (10.42.45.10, switch-01 port 5, Wi-Fi off). VLAN 60
+was the first idea, but Guest already has it. Rules on Local: NTP from the
+gateway and mDNS to the repeater, then a logged block, so no DNS and no
+internet. Trusted reaches it with a stateful "Trusted to Local" rule, so
+printing and the web UI work and the printer can't open anything back.
+Scan-to-computer would need a narrow Local -> Trusted rule.
+
+1. `terraform apply` here. This creates `vlan0.45`, the `net_local` alias,
+   the printer's Dnsmasq reservation and the Trusted to Local rule.
+2. In the GUI:
+   - Interfaces > Assignments: add `vlan0.45` as "Local" with static IPv4
+     10.42.45.1/24, and tick **Enable Interface**. A new assignment starts
+     disabled, and a disabled interface drops all traffic silently (no
+     DHCP, nothing in a packet capture).
+   - Services > Dnsmasq DNS & DHCP > General: add Local to Interfaces.
+   - Dnsmasq > DHCP ranges: Local, 10.42.45.100 to 10.42.45.199. Press Apply.
+   - Services > MDNS Repeater: add Local to Interfaces (Trusted, IoT, Local),
+     Save, then **restart** the service, so Macs and phones find the printer
+     over AirPrint. Without the restart the printer works by IP but doesn't
+     show up in Add Printer.
+3. Uncomment `local` in `interfaces` with the identifier it got (`optN`) and
+   apply again. The plan should only add "Local NTP from gateway", "Local
+   mDNS to repeater" and the Local block rule.
+4. Apply the unifi stack (Local network, "Access: local", port 5), then
+   power-cycle the printer or replug its cable so it asks for a new address.
+5. Check Firewall > Rules > Local has the automatic DHCP allow rule, and
+   set the printer's NTP server to 10.42.45.1 if it has the setting.
+
+Not here yet: Kea, the
 Tailscale plugin settings (GUI only), DHCP ranges (the provider can't manage
 them), and importing the hand-made Dnsmasq hosts.

@@ -62,8 +62,12 @@ DHCP before anything joins them.
    isn't called "All APs", the plan fails on `data.unifi_ap_group`; fix the
    name in `main.tf`.
 4. `terraform apply`, then check Settings > Networks lists Trusted and Guest
-   with their VLAN IDs. If a port or SSID shows "20 (undefined)" or
-   "60 (undefined)", open that network in the UI and click Save once.
+   with their VLAN IDs. Ports and clients show the native VLAN as
+   "40 (undefined)" and so on. That's cosmetic with a third-party gateway
+   (IoT works with it too), so don't chase it. If a VLAN gets no DHCP,
+   check that the switch's MAC table shows the client on the right VLAN,
+   then look at OPNsense: the interface enabled, Dnsmasq, and a packet
+   capture on port 67.
 5. Join each SSID and check the address: cowshed 10.42.20.x, cowshed-iot
    10.42.40.x, cowshed-guest 10.42.60.x, cowshed-cameras 10.42.50.x. If they
    get 169.254.x, Dnsmasq on OPNsense needs an Apply (see stacks/opnsense).
@@ -80,6 +84,8 @@ ap-01..03, and assigns the port profiles:
 | 1 | OPNsense (igc0) | Trunk: gateway |
 | 2 | pve-02 | Trunk: proxmox |
 | 4 | pve-01 | Trunk: proxmox |
+| 5 | Printer | Access: local |
+| 6 | Lutron bridge | Access: iot |
 | 7 | SensorPush | Access: iot |
 | 8 | Home Assistant | Access: iot |
 | 20-22 | ap-01..03 | Trunk: AP |

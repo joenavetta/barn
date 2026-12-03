@@ -38,7 +38,7 @@ locals {
 locals {
   trunks = {
     # OPNsense LAN port: every VLAN.
-    "Trunk: gateway" = ["trusted", "servers", "proxy", "iot", "cameras", "guest", "exitnode"]
+    "Trunk: gateway" = ["trusted", "servers", "proxy", "iot", "local", "cameras", "guest", "exitnode"]
     # pve-01 and pve-02 (vmbr0 VLAN-aware): host on Management, guests tagged.
     "Trunk: proxmox" = ["servers", "proxy", "iot", "exitnode"]
     # U7 APs: one VLAN per SSID.
@@ -48,6 +48,7 @@ locals {
     "Access: trusted" = "trusted" # the 4 wired docks
     "Access: servers" = "servers" # Synology
     "Access: iot"     = "iot"     # HA Yellow, hubs
+    "Access: local"   = "local"   # printer: LAN only, no internet
     "Access: cameras" = "cameras" # PoE cameras and doorbells
   }
 }

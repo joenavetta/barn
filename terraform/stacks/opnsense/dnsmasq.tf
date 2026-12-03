@@ -10,8 +10,8 @@
 # to module.globals.dhcp_ranges (.100-.199); static hosts stay below .100.
 
 locals {
-  dnsmasq_managed  = ["homeassist", "sensorpush", "joe-mac"]
-  dnsmasq_dns_only = ["synology", "pve-01-amt", "pve-02-amt"] # static in DSM / MEBx
+  dnsmasq_managed  = ["homeassist", "sensorpush", "joe-mac", "appletv", "lutron", "printer"]
+  dnsmasq_dns_only = ["synology"] # static in DSM
 
   dnsmasq_hosts = merge(
     # Reserve only once the MAC is known (module.globals.macs).
