@@ -82,13 +82,19 @@ ap-01..03, and assigns the port profiles:
 | Port | Device | Profile |
 |---|---|---|
 | 1 | OPNsense (igc0) | Trunk: gateway |
-| 2 | pve-02 | Trunk: proxmox |
+| 2 | Driveway camera | Access: cameras |
 | 4 | pve-01 | Trunk: proxmox |
 | 5 | Printer | Access: local |
 | 6 | Lutron bridge | Access: iot |
 | 7 | SensorPush | Access: iot |
 | 8 | Home Assistant | Access: iot |
-| 20-22 | ap-01..03 | Trunk: AP |
+| 16 | Porch camera | Access: cameras |
+| 20 | ap-01 | Trunk: AP |
+| 21 | Back deck camera | Access: cameras |
+| 22 | Garage camera | Access: cameras |
+
+pve-02, ap-02 and ap-03 aren't pinned to a port yet; their ports keep the
+switch default (native Management, every VLAN tagged), which works for them.
 
 Other ports keep the switch default. When a device moves to another port,
 change `switch_01_ports` to match. The first plan imports the 3 APs and

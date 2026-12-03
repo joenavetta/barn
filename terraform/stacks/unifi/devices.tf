@@ -19,15 +19,19 @@ locals {
   # created as new overrides.
   switch_01_ports = {
     1  = { name = "opnsense", profile = "Trunk: gateway" }
-    2  = { name = "pve-02", profile = "Trunk: proxmox" }
+    2  = { name = "driveway-camera", profile = "Access: cameras" }
     4  = { name = "pve-01", profile = "Trunk: proxmox" }
     5  = { name = "printer", profile = "Access: local" }
     6  = { name = "lutron", profile = "Access: iot" }
     7  = { name = "sensorpush", profile = "Access: iot" }
     8  = { name = "homeassist", profile = "Access: iot" }
+    16 = { name = "porch-camera", profile = "Access: cameras" }
     20 = { name = "ap-01", profile = "Trunk: AP" }
-    21 = { name = "ap-02", profile = "Trunk: AP" }
-    22 = { name = "ap-03", profile = "Trunk: AP" }
+    21 = { name = "back-deck-camera", profile = "Access: cameras" }
+    22 = { name = "garage-camera", profile = "Access: cameras" }
+    # pve-02, ap-02 and ap-03 were listed on 2, 21 and 22, where the cameras
+    # are. Their real ports go back here once known; until then those ports
+    # keep the switch default, which works for both.
   }
 
   port_profile_id = merge(

@@ -101,15 +101,13 @@ output "hosts" {
     appletv    = "10.42.40.12" # Apple TV: HomeKit home hub + Thread border router, next to the accessories on IoT
     lutron     = "10.42.40.13" # Lutron Caseta Smart Bridge (wired, switch-01 port 6)
     printer    = "10.42.45.10" # printer (wired, switch-01 port 5) on Local: no internet. Wi-Fi off
-    # Cameras (no internet). Last octet kept from the Firewalla's 10.0.3.x.
-    porch-camera             = "10.42.50.11" # Hikvision
-    garage-camera            = "10.42.50.17" # Reolink
-    family-room-camera       = "10.42.50.22"
-    basement-workshop-camera = "10.42.50.24"
-    driveway-camera          = "10.42.50.25" # Hikvision
-    back-deck-camera         = "10.42.50.27" # Hikvision ECI-B14F2
-    screened-porch-camera    = "10.42.50.29"
-    exit                     = "10.42.70.10" # Tailscale exit node LXC
+    # Wired PoE cameras on Cameras (no internet). Last octet kept from the
+    # Firewalla's 10.0.3.x. The Wi-Fi cameras come later.
+    porch-camera     = "10.42.50.11" # Hikvision, switch-01 port 16
+    garage-camera    = "10.42.50.17" # Reolink, switch-01 port 22
+    driveway-camera  = "10.42.50.25" # Hikvision, switch-01 port 2
+    back-deck-camera = "10.42.50.27" # Hikvision ECI-B14F2, switch-01 port 21
+    exit             = "10.42.70.10" # Tailscale exit node LXC
   }
 }
 
@@ -124,13 +122,10 @@ output "macs" {
     lutron     = "00:0f:e7:83:2a:e5" # label underneath the bridge
     printer    = "f8:b4:6a:10:e8:4f" # wired Ethernet MAC (Wi-Fi is b0:68:e6:30:3a:87, and off)
     # Cameras: MACs as the Firewalla saw them
-    porch-camera             = "a0:ff:0c:c8:3d:e9"
-    garage-camera            = "ec:71:db:c9:18:cf"
-    family-room-camera       = "d0:76:02:5c:37:00"
-    basement-workshop-camera = "d0:76:02:5c:69:79"
-    driveway-camera          = "a0:ff:0c:da:11:26"
-    back-deck-camera         = "3c:1b:f8:ee:0c:32"
-    screened-porch-camera    = "d0:76:02:5c:70:6b"
+    porch-camera     = "a0:ff:0c:c8:3d:e9"
+    garage-camera    = "ec:71:db:c9:18:cf"
+    driveway-camera  = "a0:ff:0c:da:11:26"
+    back-deck-camera = "3c:1b:f8:ee:0c:32"
   }
 }
 
