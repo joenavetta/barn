@@ -90,7 +90,10 @@ only:
 
 1. System > Firmware > Plugins: install `os-mdns-repeater`.
 2. Services > MDNS Repeater: Enable, Interfaces = Trusted and IoT (only those
-   two; Guest and Cameras stay dark), Save.
+   two; Guest and Cameras stay dark), Save. Then **restart** the service
+   (Services > MDNS Repeater, or the restart icon on the dashboard). It reads
+   its interface list only at start, so an interface added later stays dark
+   until a restart.
 3. `terraform apply` adds "Trusted mDNS to repeater" and "IoT mDNS to
    repeater" (UDP 5353 to 224.0.0.251). Without them the logged block on each
    interface drops the queries before the repeater sees them.
@@ -123,11 +126,15 @@ Scan-to-computer would need a narrow Local -> Trusted rule.
    the printer's Dnsmasq reservation and the Trusted to Local rule.
 2. In the GUI:
    - Interfaces > Assignments: add `vlan0.45` as "Local" with static IPv4
-     10.42.45.1/24, and enable it.
+     10.42.45.1/24, and tick **Enable Interface**. A new assignment starts
+     disabled, and a disabled interface drops all traffic silently (no
+     DHCP, nothing in a packet capture).
    - Services > Dnsmasq DNS & DHCP > General: add Local to Interfaces.
    - Dnsmasq > DHCP ranges: Local, 10.42.45.100 to 10.42.45.199. Press Apply.
    - Services > MDNS Repeater: add Local to Interfaces (Trusted, IoT, Local),
-     so Macs and phones find the printer over AirPrint.
+     Save, then **restart** the service, so Macs and phones find the printer
+     over AirPrint. Without the restart the printer works by IP but doesn't
+     show up in Add Printer.
 3. Uncomment `local` in `interfaces` with the identifier it got (`optN`) and
    apply again. The plan should only add "Local NTP from gateway", "Local
    mDNS to repeater" and the Local block rule.
