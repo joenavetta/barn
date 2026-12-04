@@ -36,5 +36,5 @@ variable "interfaces" {
 variable "admin_devices" {
   description = "module.globals hosts keys of admin laptops/phones on Trusted (with Dnsmasq reservations) that may reach Management, Servers and Cameras"
   type        = list(string)
-  default     = ["joe-mac"]
+  default     = ["joe-mac", "joe-iphone"]
 }
