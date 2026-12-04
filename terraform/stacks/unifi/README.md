@@ -88,6 +88,7 @@ ap-01..03, and assigns the port profiles:
 | 6 | Lutron bridge | Access: iot |
 | 7 | SensorPush | Access: iot |
 | 8 | Home Assistant | Access: iot |
+| 14 | Doorbell | Access: cameras |
 | 16 | Porch camera | Access: cameras |
 | 20 | ap-01 | Trunk: AP |
 | 21 | Back deck camera | Access: cameras |
