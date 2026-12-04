@@ -13,7 +13,7 @@ locals {
   dnsmasq_managed = [
     "homeassist", "sensorpush", "joe-mac", "joe-iphone", "appletv", "lutron", "printer",
     # Cameras VLAN (wired)
-    "porch-camera", "garage-camera", "driveway-camera", "back-deck-camera",
+    "doorbell-camera", "porch-camera", "garage-camera", "driveway-camera", "back-deck-camera",
   ]
   dnsmasq_dns_only = ["synology", "pve-01-amt", "pve-02-amt"] # static in DSM / MEBx
 
