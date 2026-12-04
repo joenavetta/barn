@@ -26,6 +26,10 @@ locals {
       } if module.globals.macs[h] != ""
     },
     { for h in local.dnsmasq_dns_only : h => { ip = local.hosts[h], macs = [] } },
+    # OPNsense itself, always on its Management address. Unbound must not
+    # register its own system records (see README, "The firewall's name"),
+    # or it answers "firewall" with every interface address instead.
+    { firewall = { ip = local.hosts.opnsense, macs = [] } },
   )
 }
 
