@@ -143,6 +143,28 @@ Scan-to-computer would need a narrow Local -> Trusted rule.
 5. Check Firewall > Rules > Local has the automatic DHCP allow rule, and
    set the printer's NTP server to 10.42.45.1 if it has the setting.
 
+## The firewall's name
+
+`firewall.home.cowshed.cc` (and plain `firewall`) should always be the
+Management address, 10.42.1.1. Dnsmasq has that as a host entry (`dnsmasq.tf`).
+
+By default Unbound also registers the system hostname itself, with one A
+record per interface (10.42.1.1, .20.1, .40.1, .45.1, .50.1, .60.1). Those
+answers come from Unbound before the query is forwarded to Dnsmasq, so a
+client gets all of them and picks one at random. Turn that off in the GUI:
+
+- Services > Unbound DNS > General: untick **Register System Records**
+  (older releases call it "Do not register system A/AAAA records": tick it).
+  Save and Apply.
+
+The provider's `opnsense_unbound_settings` could set this, but it is a
+singleton that rewrites every Unbound setting to its defaults unless all of
+them are copied into Terraform (`general.enabled` defaults to false), so it
+stays a GUI setting for now.
+
+Check from a Mac: `dscacheutil -flushcache; dig +short firewall.home.cowshed.cc`
+should print only 10.42.1.1.
+
 Not here yet: Kea, the
 Tailscale plugin settings (GUI only), DHCP ranges (the provider can't manage
 them), and importing the hand-made Dnsmasq hosts.
