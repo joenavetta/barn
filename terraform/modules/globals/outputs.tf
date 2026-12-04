@@ -103,13 +103,18 @@ output "hosts" {
     lutron     = "10.42.40.13" # Lutron Caseta Smart Bridge (wired, switch-01 port 6)
     printer    = "10.42.45.10" # printer (wired, switch-01 port 5) on Local: no internet. Wi-Fi off
     # Wired PoE cameras on Cameras (no internet). Last octet kept from the
-    # Firewalla's 10.0.3.x. The Wi-Fi cameras come later.
+    # Firewalla's 10.0.3.x.
     doorbell-camera  = "10.42.50.10" # Reolink doorbell (PoE), switch-01 port 14
     porch-camera     = "10.42.50.11" # Hikvision, switch-01 port 16
     garage-camera    = "10.42.50.17" # Reolink, switch-01 port 22
     driveway-camera  = "10.42.50.25" # Hikvision, switch-01 port 2
     back-deck-camera = "10.42.50.27" # Hikvision ECI-B14F2, switch-01 port 21
-    exit             = "10.42.70.10" # Tailscale exit node LXC
+    # Wi-Fi cameras (Reolink, cowshed-cameras SSID)
+    basement-workshop-camera = "10.42.50.30"
+    screened-porch-camera    = "10.42.50.31"
+    basement-utility-camera  = "10.42.50.32"
+    water-main-camera        = "10.42.50.33"
+    exit                     = "10.42.70.10" # Tailscale exit node LXC
   }
 }
 
@@ -125,11 +130,15 @@ output "macs" {
     lutron     = "00:0f:e7:83:2a:e5" # label underneath the bridge
     printer    = "f8:b4:6a:10:e8:4f" # wired Ethernet MAC (Wi-Fi is b0:68:e6:30:3a:87, and off)
     # Cameras: MACs as the Firewalla saw them
-    doorbell-camera  = "ec:71:db:01:40:ac"
-    porch-camera     = "a0:ff:0c:c8:3d:e9"
-    garage-camera    = "ec:71:db:c9:18:cf"
-    driveway-camera  = "a0:ff:0c:da:11:26"
-    back-deck-camera = "3c:1b:f8:ee:0c:32"
+    doorbell-camera          = "ec:71:db:01:40:ac"
+    porch-camera             = "a0:ff:0c:c8:3d:e9"
+    garage-camera            = "ec:71:db:c9:18:cf"
+    driveway-camera          = "a0:ff:0c:da:11:26"
+    back-deck-camera         = "3c:1b:f8:ee:0c:32"
+    basement-workshop-camera = "d0:76:02:5c:9e:4f" # Wi-Fi
+    screened-porch-camera    = "d0:76:02:5c:70:6b" # Wi-Fi
+    basement-utility-camera  = "d0:76:02:5c:37:00" # Wi-Fi
+    water-main-camera        = "d0:76:02:5c:69:79" # Wi-Fi
   }
 }
 
