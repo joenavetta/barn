@@ -96,6 +96,7 @@ output "hosts" {
     dns-02     = "10.42.30.54" # AdGuard + Unbound on pve-02
     caddy      = "10.42.35.10" # reverse proxy, also tag:proxy on the tailnet
     joe-mac    = "10.42.20.10" # Joe's Mac on cowshed Wi-Fi (Trusted), an admin device
+    joe-iphone = "10.42.20.11" # Joe's iPhone on cowshed Wi-Fi (Trusted), an admin device (Hikvision app to the cameras)
     homeassist = "10.42.40.10" # HA Yellow
     sensorpush = "10.42.40.11" # SensorPush gateway (wired)
     appletv    = "10.42.40.12" # Apple TV: HomeKit home hub + Thread border router, next to the accessories on IoT
@@ -116,6 +117,7 @@ output "hosts" {
 output "macs" {
   value = {
     joe-mac    = "5c:e9:1e:98:ac:6a" # Wi-Fi; Private Wi-Fi Address must stay Off (or Fixed) for cowshed
+    joe-iphone = "62:90:01:09:d7:5c" # private Wi-Fi address for cowshed; must stay Fixed (not Rotating), or Off
     homeassist = "d8:3a:dd:63:6d:03" # HA Yellow: Settings > System > Network, or the switch port in UniFi
     sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
     appletv    = "c0:95:6d:4d:ed:55" # Wi-Fi Address (Settings > General > About); stays on cowshed-iot, not wired. Private Wi-Fi Address Off
