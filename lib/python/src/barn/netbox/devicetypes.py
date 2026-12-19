@@ -1,7 +1,7 @@
 """Device types from YAML in the community devicetype-library format.
 
-netbox/device-types/library/ holds files copied as-is from
-https://github.com/netbox-community/devicetype-library; netbox/device-types/
+config/netbox/device-types/library/ holds files copied as-is from
+https://github.com/netbox-community/devicetype-library; config/netbox/device-types/
 custom/ holds barn's own. Patch panels use the NetBox 4.5+ `port-mappings`
 list (front_port, front_port_position, rear_port, rear_port_position).
 

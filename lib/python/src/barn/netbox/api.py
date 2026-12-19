@@ -40,7 +40,7 @@ async def _token_from_1password() -> str:
     if len(matches) != 1:
         raise SystemExit(
             f"error: expected one 1Password item '{TOKEN_ITEM}', found {len(matches)}. "
-            "Create the NetBox API token first (netbox/README.md), or set NETBOX_TOKEN."
+            "Create the NetBox API token first (config/netbox/README.md), or set NETBOX_TOKEN."
         )
     item = await client.items.get(vid, matches[0].id)
     for f in item.fields:

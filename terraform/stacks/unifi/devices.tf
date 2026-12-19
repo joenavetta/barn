@@ -14,7 +14,7 @@ locals {
   }
 
   # switch-01 ports that carry something other than the switch default, from
-  # NetBox (module.globals.switch_ports, see netbox/README.md): each interface
+  # NetBox (module.globals.switch_ports, see config/netbox/README.md): each interface
   # with a UniFi port profile set, named after the device its cable reaches.
   # Ports not listed (Joe's Mac on 3, pve-02, ap-02, ap-03, the spares) keep
   # the default: native Management with every VLAN tagged. Only ports that

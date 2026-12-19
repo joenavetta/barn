@@ -1,7 +1,7 @@
 """barn-netbox load: seed an empty NetBox (safe to rerun).
 
 Sources, in order:
-  1. netbox/device-types/**.yaml: manufacturers, device types, port templates.
+  1. config/netbox/device-types/**.yaml: manufacturers, device types, port templates.
   2. cabling.xlsx (the planning spreadsheet): Locations, Roles, Devices,
      Cables, and the switch port each Port Plan row lands on.
   3. terraform/modules/globals/inventory.json: IP addresses, DNS names, MACs,
@@ -140,7 +140,7 @@ class Loader:
     def _device_type(self, manufacturer: str, model: str):
         dt = self.dcim.device_types.get(model=model, manufacturer=slugify(manufacturer))
         if dt is None:
-            raise SystemExit(f"error: no device type '{manufacturer} {model}'; add its YAML under netbox/device-types/")
+            raise SystemExit(f"error: no device type '{manufacturer} {model}'; add its YAML under config/netbox/device-types/")
         return dt
 
     def devices(self) -> None:
@@ -365,7 +365,7 @@ class Loader:
 
 # name -> (method, needs cabling.xlsx, help), in the order `load` runs them.
 STEPS = {
-    "device-types": (None, False, "manufacturers, device types and port templates from netbox/device-types/"),
+    "device-types": (None, False, "manufacturers, device types and port templates from config/netbox/device-types/"),
     "sites": (Loader.organisation, True, "site Home, locations, roles and rack-01 (spreadsheet)"),
     "devices": (Loader.devices, True, "devices from the Devices sheet, plus Wi-Fi-only hosts from inventory.json"),
     "cables": (Loader.cables, True, "the Cables sheet, then a direct cable per Port Plan row on a switch port"),
