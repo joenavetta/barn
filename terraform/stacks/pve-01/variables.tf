@@ -19,3 +19,15 @@ variable "unifi_os_server_sha256" {
   type        = string
   default     = ""
 }
+
+variable "netbox_docker_version" {
+  description = "netbox-docker release (git tag) to install, from https://github.com/netbox-community/netbox-docker/releases"
+  type        = string
+  default     = "5.1.2"
+}
+
+variable "netbox_image_tag" {
+  description = "netboxcommunity/netbox image tag: v<NetBox version>-<netbox-docker version>"
+  type        = string
+  default     = "v4.7.7-5.1.2"
+}

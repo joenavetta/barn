@@ -57,3 +57,35 @@ Ports devices need to reach: 8080/tcp (inform), 3478/udp (STUN),
 
 UniFi OS updates itself from its UI. Changing `unifi_os_server_url` later only
 matters for a rebuilt VM.
+
+## netbox: NetBox
+
+VM at 10.42.1.6 in Management, `netbox.home.cowshed.cc`, web UI on port 80.
+It moves to the Servers VLAN (10.42.30.34) when that exists. Cloud-init
+installs Docker and [netbox-docker](https://github.com/netbox-community/netbox-docker)
+(`var.netbox_docker_version`, image `var.netbox_image_tag`) in
+`/opt/netbox-docker` and starts NetBox, its worker, Postgres and Valkey. The
+first start runs the database migrations and takes several minutes; follow it
+with `cd /opt/netbox-docker && sudo docker compose logs -f netbox`. Rerun
+`/usr/local/sbin/install-netbox` if cloud-init failed.
+
+The database and Redis passwords, Django `SECRET_KEY` and API token pepper are
+generated on the VM on first boot (`/opt/netbox-docker/env/*.env`). They never
+pass through Terraform or 1Password; a VM backup keeps them with the data.
+
+Its size (vCPUs, RAM, disk) comes from NetBox's own record of the VM, like
+unifi's.
+
+After it is up (see `netbox/README.md` for the rest):
+
+1. Create the admin user and save it in 1Password as `netbox.webui.admin`:
+   `cd /opt/netbox-docker && sudo docker compose exec netbox /opt/netbox/netbox/manage.py createsuperuser`
+2. In NetBox, Admin > API Tokens > Add: a v2 token with write enabled for that
+   user. Store the whole `nbt_<key>.<token>` value as `netbox.api.barn`:
+   `pbpaste | barn-op new-item ApiCredentials netbox api barn --target netbox --description "barn-netbox API token"`
+
+Upgrade on the VM: pick a netbox-docker release and its image tag, then
+`cd /opt/netbox-docker && sudo git fetch --depth 1 origin tag <release> && sudo git checkout <release>`,
+set `VERSION=<tag>` in `.env`, and `sudo docker compose pull && sudo docker compose up -d`.
+Read the NetBox release notes first; a VM snapshot makes it reversible. Then
+update the two variables so a rebuilt VM gets the same versions.

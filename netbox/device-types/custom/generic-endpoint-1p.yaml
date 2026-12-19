@@ -1,0 +1,10 @@
+---
+manufacturer: Generic
+model: Wired endpoint (1 port)
+slug: generic-endpoint-1p
+u_height: 0
+is_full_depth: false
+comments: Placeholder for single-NIC devices (printer, hubs, docks). Swap for a real type later.
+interfaces:
+  - name: eth0
+    type: 1000base-t

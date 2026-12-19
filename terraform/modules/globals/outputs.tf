@@ -73,73 +73,37 @@ output "networks" {
   value       = local.networks
 }
 
-# Static addresses (DHCP reservations on OPNsense, or static in the guest).
-output "hosts" {
-  value = {
-    opnsense   = "10.42.1.1"
-    switch-01  = "10.42.1.2" # UniFi core switch (Dnsmasq reservation on OPNsense)
-    unifi      = "10.42.1.5" # UniFi OS Server VM on pve-01, kept in Management next to the devices it adopts
-    pve-01     = "10.42.1.21"
-    pve-02     = "10.42.1.22"
-    pve-01-amt = "10.42.1.31" # Intel AMT on pve-01's 2.5GbE i226-LM port, static in MEBx (shares the host's MAC)
-    pve-02-amt = "10.42.1.32" # Intel AMT on pve-02's onboard I219-LM (eno1), static in MEBx (shares the host's MAC)
-    synology   = "10.42.1.10" # DS420+, static in DSM. On Management until the Servers VLAN exists, then 10.42.30.10
-    smtp       = "10.42.30.25"
-    authentik  = "10.42.30.30"
-    mealie     = "10.42.30.31" # Docker host
-    immich     = "10.42.30.32"
-    postgres   = "10.42.30.33"
-    netbox     = "10.42.30.34"
-    pbs        = "10.42.30.40"
-    uptimekuma = "10.42.30.41"
-    dns-01     = "10.42.30.53" # AdGuard + Unbound on pve-01
-    dns-02     = "10.42.30.54" # AdGuard + Unbound on pve-02
-    caddy      = "10.42.35.10" # reverse proxy, also tag:proxy on the tailnet
-    joe-mac    = "10.42.20.10" # Joe's Mac on cowshed Wi-Fi (Trusted), an admin device
-    joe-iphone = "10.42.20.11" # Joe's iPhone on cowshed Wi-Fi (Trusted), an admin device (Hikvision app to the cameras)
-    homeassist = "10.42.40.10" # HA Yellow
-    sensorpush = "10.42.40.11" # SensorPush gateway (wired)
-    appletv    = "10.42.40.12" # Apple TV: HomeKit home hub + Thread border router, next to the accessories on IoT
-    lutron     = "10.42.40.13" # Lutron Caseta Smart Bridge (wired, switch-01 port 6)
-    printer    = "10.42.45.10" # printer (wired, switch-01 port 5) on Local: no internet. Wi-Fi off
-    # Wired PoE cameras on Cameras (no internet). Last octet kept from the
-    # Firewalla's 10.0.3.x.
-    doorbell-camera  = "10.42.50.10" # Reolink doorbell (PoE), switch-01 port 14
-    porch-camera     = "10.42.50.11" # Hikvision, switch-01 port 16
-    garage-camera    = "10.42.50.17" # Reolink, switch-01 port 22
-    driveway-camera  = "10.42.50.25" # Hikvision, switch-01 port 2
-    back-deck-camera = "10.42.50.27" # Hikvision ECI-B14F2, switch-01 port 21
-    # Wi-Fi cameras (Reolink, cowshed-cameras SSID)
-    basement-workshop-camera = "10.42.50.30"
-    screened-porch-camera    = "10.42.50.31"
-    basement-utility-camera  = "10.42.50.32"
-    water-main-camera        = "10.42.50.33"
-    exit                     = "10.42.70.10" # Tailscale exit node LXC
-  }
+# Machines, VMs and switch ports come from NetBox, the source of truth, by way
+# of inventory.json, which `barn-netbox export` writes. Change them in NetBox
+# and export; don't edit inventory.json by hand. See netbox/README.md.
+locals {
+  inventory = jsondecode(file("${path.module}/inventory.json"))
 }
 
-# MAC addresses of devices that get their address from DHCP. A host listed
-# here gets a Dnsmasq reservation from stacks/opnsense; leave it "" until known.
+# Static addresses (DHCP reservations on OPNsense, or static in the guest):
+# NetBox IP addresses with a DNS name in internal_domain, keyed by its first
+# label.
+output "hosts" {
+  value = { for name, h in local.inventory.hosts : name => h.ip }
+}
+
+# MAC addresses, "" when NetBox has none. A host in the opnsense stack's
+# dnsmasq_managed list gets a Dnsmasq reservation once it has one.
 output "macs" {
-  value = {
-    joe-mac    = "5c:e9:1e:98:ac:6a" # Wi-Fi; Private Wi-Fi Address must stay Off (or Fixed) for cowshed
-    joe-iphone = "62:90:01:09:d7:5c" # private Wi-Fi address for cowshed; must stay Fixed (not Rotating), or Off
-    homeassist = "d8:3a:dd:63:6d:03" # HA Yellow: Settings > System > Network, or the switch port in UniFi
-    sensorpush = "20:c7:4f:04:32:78" # label on the gateway, or the switch port in UniFi
-    appletv    = "c0:95:6d:4d:ed:55" # Wi-Fi Address (Settings > General > About); stays on cowshed-iot, not wired. Private Wi-Fi Address Off
-    lutron     = "00:0f:e7:83:2a:e5" # label underneath the bridge
-    printer    = "f8:b4:6a:10:e8:4f" # wired Ethernet MAC (Wi-Fi is b0:68:e6:30:3a:87, and off)
-    # Cameras: MACs as the Firewalla saw them
-    doorbell-camera          = "ec:71:db:01:40:ac"
-    porch-camera             = "a0:ff:0c:c8:3d:e9"
-    garage-camera            = "ec:71:db:c9:18:cf"
-    driveway-camera          = "a0:ff:0c:da:11:26"
-    back-deck-camera         = "3c:1b:f8:ee:0c:32"
-    basement-workshop-camera = "d0:76:02:5c:9e:4f" # Wi-Fi
-    screened-porch-camera    = "d0:76:02:5c:70:6b" # Wi-Fi
-    basement-utility-camera  = "d0:76:02:5c:37:00" # Wi-Fi
-    water-main-camera        = "d0:76:02:5c:69:79" # Wi-Fi
-  }
+  value = { for name, h in local.inventory.hosts : name => h.mac }
+}
+
+# Proxmox guests, keyed by name: node, vcpus, memory_mb, disk_gb, description
+# (NetBox virtual machines in the "pve" cluster).
+output "vms" {
+  value = local.inventory.vms
+}
+
+# Port profile per switch port, keyed by switch then port number (a string):
+# { name, profile }. Only ports whose NetBox interface has a UniFi port profile
+# are listed; the rest keep the switch default.
+output "switch_ports" {
+  value = local.inventory.switch_ports
 }
 
 # Apps family members reach through Caddy at <name>.home.cowshed.cc.

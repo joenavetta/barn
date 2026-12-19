@@ -1,0 +1,17 @@
+---
+manufacturer: Protectli
+model: VP2420
+slug: protectli-vp2420
+part_number: VP2420
+u_height: 0
+is_full_depth: false
+comments: Vault VP2420, Celeron J6412, 4x Intel i225-V 2.5GbE. Runs OPNsense (igc0 = LAN trunk, igc1 = WAN).
+interfaces:
+  - name: igc0
+    type: 2.5gbase-t
+  - name: igc1
+    type: 2.5gbase-t
+  - name: igc2
+    type: 2.5gbase-t
+  - name: igc3
+    type: 2.5gbase-t
