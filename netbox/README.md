@@ -48,30 +48,36 @@ barn-netbox export --check  # should report "up to date"
 
 `load` creates, in order:
 
-1. Manufacturers and device types from `device-types/`: `library/` holds files
+1. `device-types`: manufacturers and device types from `device-types/`: `library/` holds files
    copied unchanged from the
    [community devicetype-library](https://github.com/netbox-community/devicetype-library),
    `custom/` holds barn's own (patch panel, generic endpoint, PoE camera, Wi-Fi
    client, VP2420, MS-03, OptiPlex 7070, Fios ONT). Patch panels use the
    NetBox 4.5+ `port-mappings` format.
-2. Site `Home`, the locations and roles from the spreadsheet, and rack
+2. `sites`: site `Home`, the locations and roles from the spreadsheet, and rack
    `rack-01` in Basement.
-3. Devices from the spreadsheet's Devices sheet, plus a generic Wi-Fi client
+3. `devices`: devices from the spreadsheet's Devices sheet, plus a generic Wi-Fi client
    device for each Wi-Fi-only host in `inventory.json` (phone, Apple TV,
    Wi-Fi cameras).
-4. Cables: the Cables sheet, then a direct cable for every Port Plan row that
+4. `cables`: the Cables sheet, then a direct cable for every Port Plan row that
    lands on a switch port. Patch panels in between aren't recorded yet; when
    you trace a run, replace the direct cable with the panel chain (the
    spreadsheet's README sheet shows how) and the export still names the port
    after the device at the end.
-5. The **UniFi port profile** custom field (a drop-down of the profiles
+5. `port-profiles`: the **UniFi port profile** custom field (a drop-down of the profiles
    stacks/unifi defines) and its value on each switch port in
    `inventory.json`.
-6. Cluster `pve` (type Proxmox VE) with pve-01, and the VMs in
+6. `vms`: cluster `pve` (type Proxmox VE) with pve-01, and the VMs in
    `inventory.json`, each with a disk and an `eth0`.
-7. IP addresses with DNS names and descriptions, MACs, and primary IPs.
+7. `addresses`: IP addresses with DNS names and descriptions, MACs, and primary IPs.
    Addresses for services that don't exist yet are left unassigned with
    status Reserved.
+
+Each numbered item is a step you can run alone (`barn-netbox load --help`
+lists them), e.g. `barn-netbox load device-types` after adding a YAML, or
+`barn-netbox load cables port-profiles`. Steps always run in the order above,
+and a step that needs an earlier one's objects says which to run first. Only
+the sites, devices, cables and port-profiles steps read the spreadsheet.
 
 It matches by name and only adds what's missing or fixes fields that differ,
 so it's safe to rerun. Device types and their port templates are only ever
