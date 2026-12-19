@@ -76,7 +76,7 @@ pass through Terraform or 1Password; a VM backup keeps them with the data.
 Its size (vCPUs, RAM, disk) comes from NetBox's own record of the VM, like
 unifi's.
 
-After it is up (see `netbox/README.md` for the rest):
+After it is up (see `config/netbox/README.md` for the rest):
 
 1. Create the admin user and save it in 1Password as `netbox.webui.admin`:
    `cd /opt/netbox-docker && sudo docker compose exec netbox /opt/netbox/netbox/manage.py createsuperuser`

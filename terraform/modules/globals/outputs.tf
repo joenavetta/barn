@@ -75,7 +75,7 @@ output "networks" {
 
 # Machines, VMs and switch ports come from NetBox, the source of truth, by way
 # of inventory.json, which `barn-netbox export` writes. Change them in NetBox
-# and export; don't edit inventory.json by hand. See netbox/README.md.
+# and export; don't edit inventory.json by hand. See config/netbox/README.md.
 locals {
   inventory = jsondecode(file("${path.module}/inventory.json"))
 }

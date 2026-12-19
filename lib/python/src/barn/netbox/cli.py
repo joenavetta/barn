@@ -46,7 +46,7 @@ def cmd_load(args: argparse.Namespace) -> int:
     nb = api.connect()
     w = api.Writer(nb)
     api.info(f"Steps: {', '.join(steps)}")
-    Loader(w, cabling, Inventory.read(inventory_path())).run(steps, api.barn_root() / "netbox/device-types")
+    Loader(w, cabling, Inventory.read(inventory_path())).run(steps, api.barn_root() / "config/netbox/device-types")
     api.info(f"Done: {w.created} created, {w.updated} updated.")
     if steps == list(STEPS):
         api.info("Next: `barn-netbox export` should leave inventory.json unchanged.")
