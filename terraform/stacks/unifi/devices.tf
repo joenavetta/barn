@@ -5,11 +5,12 @@
 locals {
   switch_01_mac = "74:fa:29:94:26:3c" # USW Pro Max 24 PoE, 10.42.1.2
 
-  # Rename to where each AP hangs if you like; the key is only the address.
+  # The key is the device's name in NetBox and the address in Terraform; name
+  # is what the UniFi console shows, after where the AP hangs.
   aps = {
-    ap-01 = { mac = "90:41:b2:02:5a:69", model = "U7 Lite" }
-    ap-02 = { mac = "cc:35:d9:d6:dd:bc", model = "U7 Pro XG" }
-    ap-03 = { mac = "cc:35:d9:d8:2c:38", model = "U7 Pro XG" }
+    ap-01 = { mac = "90:41:b2:02:5a:69", model = "U7 Lite", name = "Basement AP" }
+    ap-02 = { mac = "cc:35:d9:d6:dd:bc", model = "U7 Pro XG", name = "Family Room AP" }
+    ap-03 = { mac = "cc:35:d9:d8:2c:38", model = "U7 Pro XG", name = "Second Floor AP" }
   }
 
   # switch-01 ports that carry something other than the switch default, from
@@ -46,7 +47,7 @@ import {
 resource "unifi_device" "ap" {
   for_each = local.aps
   mac      = each.value.mac
-  name     = each.key
+  name     = each.value.name
 
   # Band steering is per AP since UniFi Network 10. Off, because it pushes
   # dual-band IoT devices and the Wi-Fi cameras off 2.4 GHz, which breaks
