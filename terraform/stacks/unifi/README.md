@@ -77,7 +77,8 @@ DHCP before anything joins them.
 The three APs and the switch-01 ports are imported by MAC on the first plan
 (import blocks in `devices.tf`), so Terraform takes them over without
 re-adopting anything. It sets band steering off on each AP, names them
-ap-01..03, and assigns the port profiles:
+after where they hang (Basement AP, Family Room AP, Second Floor AP; ap-01..03
+in Terraform and NetBox), and assigns the port profiles:
 
 | Port | Device | Profile |
 |---|---|---|
