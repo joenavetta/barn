@@ -97,8 +97,11 @@ ap-01..03, and assigns the port profiles:
 pve-02, ap-02 and ap-03 aren't pinned to a port yet; their ports keep the
 switch default (native Management, every VLAN tagged), which works for them.
 
-Other ports keep the switch default. When a device moves to another port,
-change `switch_01_ports` to match. The first plan imports the 3 APs and
+Other ports keep the switch default. The port assignments come from NetBox
+(`module.globals.switch_ports`): to move a device, move its cable in NetBox and
+set the **UniFi port profile** field on the new switch port (clear it on the
+old one), then `barn-netbox export` and plan this stack. The table above is
+what NetBox held when it took over. The first plan imports the 3 APs and
 ports 7 and 8 (the only ports that already had an override) and creates the
 other six port overrides. It should only change names, band steering and port
 profiles.

@@ -1,0 +1,18 @@
+---
+manufacturer: Minisforum
+model: MS-03
+slug: minisforum-ms-03
+u_height: 0
+is_full_depth: false
+comments: |
+  MS-03, Core Ultra 9 386H. The i226-LM port carries Intel AMT.
+  Interface names are placeholders: rename them on the device to what Proxmox shows (`ip link`).
+interfaces:
+  - name: i226-LM
+    type: 2.5gbase-t
+  - name: x710-0
+    type: 10gbase-x-sfpp
+  - name: x710-1
+    type: 10gbase-x-sfpp
+  - name: rtl8127
+    type: 10gbase-t

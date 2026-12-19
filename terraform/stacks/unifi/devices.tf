@@ -12,33 +12,27 @@ locals {
     ap-03 = { mac = "cc:35:d9:d8:2c:38", model = "U7 Pro XG" }
   }
 
-  # switch-01 ports that carry something other than the switch default.
-  # Ports not listed (Joe's Mac on 3, the spares) keep the default: native
-  # Management with every VLAN tagged. Only ports that already have an
-  # override on the controller (7 and 8, and 14, set by hand for the
-  # doorbell) can be imported; the rest are created as new overrides.
-  switch_01_ports = {
-    1  = { name = "opnsense", profile = "Trunk: gateway" }
-    2  = { name = "driveway-camera", profile = "Access: cameras" }
-    4  = { name = "pve-01", profile = "Trunk: proxmox" }
-    5  = { name = "printer", profile = "Access: local" }
-    6  = { name = "lutron", profile = "Access: iot" }
-    7  = { name = "sensorpush", profile = "Access: iot" }
-    8  = { name = "homeassist", profile = "Access: iot" }
-    14 = { name = "doorbell-camera", profile = "Access: cameras" }
-    16 = { name = "porch-camera", profile = "Access: cameras" }
-    20 = { name = "ap-01", profile = "Trunk: AP" }
-    21 = { name = "back-deck-camera", profile = "Access: cameras" }
-    22 = { name = "garage-camera", profile = "Access: cameras" }
-    # pve-02, ap-02 and ap-03 were listed on 2, 21 and 22, where the cameras
-    # are. Their real ports go back here once known; until then those ports
-    # keep the switch default, which works for both.
-  }
+  # switch-01 ports that carry something other than the switch default, from
+  # NetBox (module.globals.switch_ports, see netbox/README.md): each interface
+  # with a UniFi port profile set, named after the device its cable reaches.
+  # Ports not listed (Joe's Mac on 3, pve-02, ap-02, ap-03, the spares) keep
+  # the default: native Management with every VLAN tagged. Only ports that
+  # already had an override on the controller (7 and 8, and 14, set by hand
+  # for the doorbell) were imported; the rest were created as new overrides.
+  switch_01_ports = module.globals.switch_ports["switch-01"]
 
   port_profile_id = merge(
     { for k, p in unifi_port_profile.trunk : k => p.id },
     { for k, p in unifi_port_profile.access : k => p.id },
   )
+}
+
+# A profile typed in NetBox must be one this stack defines.
+check "switch_port_profiles_exist" {
+  assert {
+    condition     = alltrue([for p in values(local.switch_01_ports) : contains(keys(local.port_profile_id), p.profile)])
+    error_message = "NetBox sets a UniFi port profile this stack doesn't have (or whose network isn't enabled): ${join(", ", distinct([for p in values(local.switch_01_ports) : p.profile if !contains(keys(local.port_profile_id), p.profile)]))}"
+  }
 }
 
 # ---- Access points ---------------------------------------------------------

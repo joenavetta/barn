@@ -1,0 +1,61 @@
+{
+  "_comment": "Written by `barn-netbox export` from NetBox, the source of truth. Change NetBox, then export; don't edit this file by hand.",
+  "hosts": {
+    "opnsense": {"ip": "10.42.1.1", "mac": "", "description": "OPNsense firewall, Management gateway"},
+    "switch-01": {"ip": "10.42.1.2", "mac": "", "description": "UniFi core switch (Dnsmasq reservation on OPNsense)"},
+    "unifi": {"ip": "10.42.1.5", "mac": "", "description": "UniFi OS Server VM on pve-01, kept in Management next to the devices it adopts"},
+    "netbox": {"ip": "10.42.1.6", "mac": "", "description": "NetBox VM on pve-01. On Management until the Servers VLAN exists, then 10.42.30.34"},
+    "synology": {"ip": "10.42.1.10", "mac": "", "description": "DS420+, static in DSM. On Management until the Servers VLAN exists, then 10.42.30.10"},
+    "pve-01": {"ip": "10.42.1.21", "mac": "", "description": ""},
+    "pve-02": {"ip": "10.42.1.22", "mac": "", "description": ""},
+    "pve-01-amt": {"ip": "10.42.1.31", "mac": "", "description": "Intel AMT on pve-01's 2.5GbE i226-LM port, static in MEBx (shares the host's MAC)"},
+    "pve-02-amt": {"ip": "10.42.1.32", "mac": "", "description": "Intel AMT on pve-02's onboard I219-LM (eno1), static in MEBx (shares the host's MAC)"},
+    "joe-mac": {"ip": "10.42.20.10", "mac": "5c:e9:1e:98:ac:6a", "description": "Joe's Mac on cowshed Wi-Fi (Trusted), an admin device. Private Wi-Fi Address must stay Off (or Fixed)"},
+    "joe-iphone": {"ip": "10.42.20.11", "mac": "62:90:01:09:d7:5c", "description": "Joe's iPhone on cowshed Wi-Fi (Trusted), an admin device (Hikvision app to the cameras). Private Wi-Fi address must stay Fixed, or Off"},
+    "smtp": {"ip": "10.42.30.25", "mac": "", "description": "Postfix relay LXC on pve-02"},
+    "authentik": {"ip": "10.42.30.30", "mac": "", "description": ""},
+    "mealie": {"ip": "10.42.30.31", "mac": "", "description": "Docker host"},
+    "immich": {"ip": "10.42.30.32", "mac": "", "description": ""},
+    "postgres": {"ip": "10.42.30.33", "mac": "", "description": ""},
+    "pbs": {"ip": "10.42.30.40", "mac": "", "description": "Proxmox Backup Server on pve-02"},
+    "uptimekuma": {"ip": "10.42.30.41", "mac": "", "description": ""},
+    "dns-01": {"ip": "10.42.30.53", "mac": "", "description": "AdGuard + Unbound on pve-01"},
+    "dns-02": {"ip": "10.42.30.54", "mac": "", "description": "AdGuard + Unbound on pve-02"},
+    "caddy": {"ip": "10.42.35.10", "mac": "", "description": "Reverse proxy, also tag:proxy on the tailnet"},
+    "homeassist": {"ip": "10.42.40.10", "mac": "d8:3a:dd:63:6d:03", "description": "HA Yellow"},
+    "sensorpush": {"ip": "10.42.40.11", "mac": "20:c7:4f:04:32:78", "description": "SensorPush gateway (wired)"},
+    "appletv": {"ip": "10.42.40.12", "mac": "c0:95:6d:4d:ed:55", "description": "Apple TV: HomeKit home hub + Thread border router, on cowshed-iot Wi-Fi (not wired). Private Wi-Fi Address Off"},
+    "lutron": {"ip": "10.42.40.13", "mac": "00:0f:e7:83:2a:e5", "description": "Lutron Caseta Smart Bridge (wired)"},
+    "printer": {"ip": "10.42.45.10", "mac": "f8:b4:6a:10:e8:4f", "description": "Printer (wired) on Local: no internet. Wi-Fi off (its Wi-Fi MAC is b0:68:e6:30:3a:87)"},
+    "doorbell-camera": {"ip": "10.42.50.10", "mac": "ec:71:db:01:40:ac", "description": "Reolink doorbell (PoE)"},
+    "porch-camera": {"ip": "10.42.50.11", "mac": "a0:ff:0c:c8:3d:e9", "description": "Hikvision"},
+    "garage-camera": {"ip": "10.42.50.17", "mac": "ec:71:db:c9:18:cf", "description": "Reolink"},
+    "driveway-camera": {"ip": "10.42.50.25", "mac": "a0:ff:0c:da:11:26", "description": "Hikvision"},
+    "back-deck-camera": {"ip": "10.42.50.27", "mac": "3c:1b:f8:ee:0c:32", "description": "Hikvision ECI-B14F2"},
+    "basement-workshop-camera": {"ip": "10.42.50.30", "mac": "d0:76:02:5c:9e:4f", "description": "Reolink Wi-Fi camera (cowshed-cameras)"},
+    "screened-porch-camera": {"ip": "10.42.50.31", "mac": "d0:76:02:5c:70:6b", "description": "Reolink Wi-Fi camera (cowshed-cameras)"},
+    "basement-utility-camera": {"ip": "10.42.50.32", "mac": "d0:76:02:5c:37:00", "description": "Reolink Wi-Fi camera (cowshed-cameras)"},
+    "water-main-camera": {"ip": "10.42.50.33", "mac": "d0:76:02:5c:69:79", "description": "Reolink Wi-Fi camera (cowshed-cameras)"},
+    "exit": {"ip": "10.42.70.10", "mac": "", "description": "Tailscale exit node LXC"}
+  },
+  "vms": {
+    "netbox": {"node": "pve-01", "vcpus": 2, "memory_mb": 4096, "disk_gb": 40, "description": "NetBox (netbox-docker), the inventory source of truth"},
+    "unifi": {"node": "pve-01", "vcpus": 2, "memory_mb": 4096, "disk_gb": 50, "description": "UniFi OS Server (UniFi Network controller)"}
+  },
+  "switch_ports": {
+    "switch-01": {
+      "1": {"name": "opnsense", "profile": "Trunk: gateway"},
+      "2": {"name": "driveway-camera", "profile": "Access: cameras"},
+      "4": {"name": "pve-01", "profile": "Trunk: proxmox"},
+      "5": {"name": "printer", "profile": "Access: local"},
+      "6": {"name": "lutron", "profile": "Access: iot"},
+      "7": {"name": "sensorpush", "profile": "Access: iot"},
+      "8": {"name": "homeassist", "profile": "Access: iot"},
+      "14": {"name": "doorbell-camera", "profile": "Access: cameras"},
+      "16": {"name": "porch-camera", "profile": "Access: cameras"},
+      "20": {"name": "ap-01", "profile": "Trunk: AP"},
+      "21": {"name": "back-deck-camera", "profile": "Access: cameras"},
+      "22": {"name": "garage-camera", "profile": "Access: cameras"}
+    }
+  }
+}

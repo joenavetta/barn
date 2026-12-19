@@ -1,0 +1,80 @@
+#cloud-config
+# Rendered by terraform/stacks/pve-01 (netbox). Runs once, on first boot.
+hostname: ${hostname}
+fqdn: ${fqdn}
+manage_etc_hosts: true
+ssh_authorized_keys: ${jsonencode(ssh_public_keys)}
+
+package_update: true
+package_upgrade: true
+packages:
+  - qemu-guest-agent
+  - docker.io
+  - docker-compose
+  - git
+
+write_files:
+  # netbox-docker's own example override, plus restart policies so the stack
+  # comes back after a reboot. NetBox listens on port 80 of the VM.
+  - path: /usr/local/share/barn/netbox-docker-override.yml
+    permissions: "0644"
+    content: |
+      services:
+        netbox:
+          ports:
+            - "80:8080"
+          restart: unless-stopped
+        netbox-worker:
+          restart: unless-stopped
+        postgres:
+          restart: unless-stopped
+        redis:
+          restart: unless-stopped
+        redis-cache:
+          restart: unless-stopped
+  - path: /usr/local/sbin/install-netbox
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Installs netbox-docker ${netbox_docker_version} with NetBox image ${netbox_image_tag}
+      # in /opt/netbox-docker. Safe to rerun: it never replaces the secrets.
+      set -euo pipefail
+      dir=/opt/netbox-docker
+      if [[ ! -d $dir/.git ]]; then
+        git clone --depth 1 --branch '${netbox_docker_version}' \
+          https://github.com/netbox-community/netbox-docker.git "$dir"
+      fi
+      cd "$dir"
+      install -m 0644 /usr/local/share/barn/netbox-docker-override.yml docker-compose.override.yml
+      # docker-compose.yml reads the image tag from VERSION in .env.
+      echo 'VERSION=${netbox_image_tag}' > .env
+
+      # The env files ship with example passwords and keys. Replace them once
+      # with random ones that never leave this VM (back up the VM to keep them).
+      if [[ ! -f env/.barn-secrets ]]; then
+        # python3 (cloud-init's own) rather than tr | head, which trips pipefail.
+        rnd() { python3 -c "import secrets, string; a = string.ascii_letters + string.digits; print(''.join(secrets.choice(a) for _ in range($1)))"; }
+        set_var() { sed -i "s|^$2=.*|$2=$3|" "env/$1"; }
+        db=$(rnd 32); redis=$(rnd 32); cache=$(rnd 32)
+        set_var netbox.env DB_PASSWORD "$db"
+        set_var postgres.env POSTGRES_PASSWORD "$db"
+        set_var netbox.env REDIS_PASSWORD "$redis"
+        set_var redis.env REDIS_PASSWORD "$redis"
+        set_var netbox.env REDIS_CACHE_PASSWORD "$cache"
+        set_var redis-cache.env REDIS_PASSWORD "$cache"
+        set_var netbox.env SECRET_KEY "$(rnd 64)"
+        set_var netbox.env API_TOKEN_PEPPER_1 "$(rnd 64)"
+        set_var netbox.env EMAIL_FROM '${email_from}'
+        chmod 0600 env/*.env
+        date -u +%FT%TZ > env/.barn-secrets
+      fi
+
+      # Debian's docker-compose package is Compose v2; use the plugin form
+      # when it's registered, else its own binary.
+      if docker compose version >/dev/null 2>&1; then compose=(docker compose); else compose=(docker-compose); fi
+      "$${compose[@]}" pull --quiet
+      "$${compose[@]}" up -d
+
+runcmd:
+  - systemctl enable --now qemu-guest-agent docker
+  - /usr/local/sbin/install-netbox

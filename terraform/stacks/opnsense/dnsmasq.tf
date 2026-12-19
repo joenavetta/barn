@@ -16,7 +16,7 @@ locals {
     "doorbell-camera", "porch-camera", "garage-camera", "driveway-camera", "back-deck-camera",
     "basement-workshop-camera", "screened-porch-camera", "basement-utility-camera", "water-main-camera",
   ]
-  dnsmasq_dns_only = ["synology", "pve-01-amt", "pve-02-amt"] # static in DSM / MEBx
+  dnsmasq_dns_only = ["synology", "pve-01-amt", "pve-02-amt", "netbox"] # static in DSM / MEBx / cloud-init
 
   dnsmasq_hosts = merge(
     # Reserve only once the MAC is known (module.globals.macs).
