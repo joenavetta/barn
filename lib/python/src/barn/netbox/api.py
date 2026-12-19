@@ -49,8 +49,22 @@ async def _token_from_1password() -> str:
     raise SystemExit(f"error: '{TOKEN_ITEM}' has no 'credential' field")
 
 
+def clean_token(raw: str) -> str:
+    """The token as pynetbox wants it: nbt_<key>.<secret> (v2) or the bare v1
+    secret. Drops whitespace and a pasted "Bearer "/"Token " prefix."""
+    token = " ".join(raw.split())
+    for prefix in ("Bearer ", "Token "):
+        if token.lower().startswith(prefix.lower()):
+            token = token[len(prefix):]
+    if " " in token:
+        raise SystemExit("error: the NetBox token has spaces in it; store only nbt_<key>.<secret>")
+    if not token.startswith("nbt_") and "." in token:
+        token = "nbt_" + token  # key.secret without the prefix
+    return token
+
+
 def connect() -> pynetbox.api:
-    token = os.environ.get("NETBOX_TOKEN") or asyncio.run(_token_from_1password())
+    token = clean_token(os.environ.get("NETBOX_TOKEN") or asyncio.run(_token_from_1password()))
     nb = pynetbox.api(URL, token=token)
     try:
         version = nb.version
