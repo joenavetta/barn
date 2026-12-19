@@ -7,6 +7,9 @@ Sources, in order:
   3. terraform/modules/globals/inventory.json: IP addresses, DNS names, MACs,
      Proxmox VMs, and the UniFi port profile on each switch port.
 
+It runs in steps (`barn-netbox load --help` lists them); name one or more to
+run only those, e.g. `barn-netbox load cables port-profiles`. A step reads
+what earlier steps made from NetBox, so it can run alone once they have run.
 Objects are matched by name (cables by their ends), so a rerun only adds
 what's missing and corrects fields that differ from the sources. After the
 first load NetBox is the source of truth: change it there and run
@@ -105,7 +108,7 @@ class Cabling:
 
 
 class Loader:
-    def __init__(self, w: Writer, cabling: Cabling, inv: Inventory):
+    def __init__(self, w: Writer, cabling: Cabling | None, inv: Inventory):
         self.w, self.nb, self.c, self.inv = w, w.nb, cabling, inv
         self.dcim = w.nb.dcim
 
@@ -326,11 +329,47 @@ class Loader:
                 ep = self.nb.virtualization.interfaces if otype.startswith("virtualization") else self.dcim.interfaces
                 self.w.ensure(ep, {"id": iface.id}, {"primary_mac_address": m.id}, label=f"{name} primary MAC")
 
-    def run(self, device_type_root: Path) -> None:
-        devicetypes.load_all(self.w, device_type_root)
-        self.organisation()
-        self.devices()
-        self.cables()
-        self.port_profiles()
-        self.vms()
-        self.addresses()
+    # ------------------------------------------------------------------ steps
+
+    def read_state(self) -> None:
+        """What later steps look up (site, roles, devices, VMs...), read from
+        NetBox, so any step can run on its own once its prerequisites exist."""
+        d, v = self.dcim, self.nb.virtualization
+        self.site = d.sites.get(slug=slugify(SITE))
+        site_id = self.site.id if self.site else None
+        self.locations = {loc.name: loc for loc in d.locations.filter(site_id=site_id)} if site_id else {}
+        self.roles = {r.name: r for r in d.device_roles.all()}
+        self.rack = d.racks.get(site_id=site_id, name=RACK) if site_id else None
+        self.device = {dev.name: dev for dev in d.devices.all()}
+        self.cluster = v.clusters.get(name=CLUSTER)
+        self.vm = {vm.name: vm for vm in v.virtual_machines.filter(cluster=CLUSTER)} if self.cluster else {}
+
+    def require(self, what: str, ok: bool, step: str) -> None:
+        if not ok:
+            raise SystemExit(f"error: NetBox has no {what} yet; run `barn-netbox load {step}` first")
+
+    def run(self, steps: list[str], device_type_root: Path) -> None:
+        for step in steps:
+            if step == "device-types":
+                devicetypes.load_all(self.w, device_type_root)
+                continue
+            self.read_state()
+            if step != "sites":
+                self.require(f"site '{SITE}'", self.site is not None, "sites")
+            if step in ("cables", "port-profiles", "vms", "addresses"):
+                self.require("devices", bool(self.device), "devices")
+            if step == "addresses":
+                self.require(f"cluster '{CLUSTER}'", self.cluster is not None, "vms")
+            STEPS[step][0](self)
+
+
+# name -> (method, needs cabling.xlsx, help), in the order `load` runs them.
+STEPS = {
+    "device-types": (None, False, "manufacturers, device types and port templates from netbox/device-types/"),
+    "sites": (Loader.organisation, True, "site Home, locations, roles and rack-01 (spreadsheet)"),
+    "devices": (Loader.devices, True, "devices from the Devices sheet, plus Wi-Fi-only hosts from inventory.json"),
+    "cables": (Loader.cables, True, "the Cables sheet, then a direct cable per Port Plan row on a switch port"),
+    "port-profiles": (Loader.port_profiles, True, "the UniFi port profile field and each switch port's value"),
+    "vms": (Loader.vms, False, "cluster pve and the VMs in inventory.json"),
+    "addresses": (Loader.addresses, False, "IP addresses, DNS names, MACs and primary IPs from inventory.json"),
+}
