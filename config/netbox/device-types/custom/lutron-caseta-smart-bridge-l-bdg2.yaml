@@ -1,0 +1,13 @@
+---
+manufacturer: Lutron
+model: Caséta Smart Bridge L-BDG2
+slug: lutron-caseta-smart-bridge-l-bdg2
+part_number: L-BDG2
+u_height: 0
+is_full_depth: false
+comments: Caséta Wireless Smart Bridge. 5 V DC, 300 mA.
+  [Product details](https://support.lutron.com/us/en/product/casetawireless/component/bridge/l-bdg2)
+interfaces:
+  - name: eth0
+    type: other
+    description: Wired endpoint. Link speed unconfirmed.

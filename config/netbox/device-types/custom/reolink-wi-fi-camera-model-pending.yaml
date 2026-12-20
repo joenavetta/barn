@@ -1,0 +1,11 @@
+---
+manufacturer: Reolink
+model: Wi-Fi camera (model pending)
+slug: reolink-wi-fi-camera-model-pending
+u_height: 0
+is_full_depth: false
+comments: Temporary identification. Check the model on each deferred camera before separating by model.
+interfaces:
+  - name: wlan0
+    type: other
+    description: Wireless reservation only. Radio standard unconfirmed.

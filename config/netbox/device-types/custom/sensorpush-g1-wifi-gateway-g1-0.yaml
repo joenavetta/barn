@@ -1,0 +1,13 @@
+---
+manufacturer: SensorPush
+model: G1 WiFi Gateway (G1.0)
+slug: sensorpush-g1-wifi-gateway-g1-0
+part_number: G1.0
+u_height: 0
+is_full_depth: false
+comments: Sensor gateway with Ethernet and Wi-Fi. 5 V DC, 2 A.
+  [Product details](https://www.sensorpush.com/products/p/g1-gateway)
+interfaces:
+  - name: eth0
+    type: other
+    description: Wired endpoint. Link speed unconfirmed.

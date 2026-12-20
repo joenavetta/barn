@@ -1,4 +1,8 @@
-"""barn-netbox load: seed an empty NetBox (safe to rerun).
+"""barn-netbox load: seed NetBox from a reviewed inventory.
+
+The default workbook predates the hardware import. Running spreadsheet steps
+can overwrite assignments or recreate retired devices. For catalog additions,
+run only `barn-netbox load device-types`. See config/netbox/README.md.
 
 Sources, in order:
   1. config/netbox/device-types/**.yaml: manufacturers, device types, port templates.
@@ -36,15 +40,15 @@ PROFILE_FIELD = "unifi_port_profile"
 PROFILE_CHOICE_SET = "UniFi port profiles"
 
 # The port profiles stacks/unifi defines (locals trunks and access). The unifi
-# stack checks every exported profile against its own list, so a profile
-# added there only needs adding here to show up in the NetBox drop-down.
+# stack checks exported profiles against its own list. Keep the NetBox
+# choice set in sync when adding a profile.
 PORT_PROFILES = [
     "Trunk: gateway", "Trunk: proxmox", "Trunk: AP",
     "Access: trusted", "Access: servers", "Access: iot", "Access: local", "Access: cameras",
 ]
 
 # Roles the spreadsheet doesn't have, for devices only inventory.json knows.
-EXTRA_ROLES = {"Phone": "8bc34a", "Virtual machine": "00bcd4"}
+EXTRA_ROLES = {"Phone": "8bc34a", "Media player": "00897b", "Virtual machine": "00bcd4"}
 
 # Which interface a host's address sits on, where it isn't the device's only
 # port. AMT shares the host's NIC (and MAC).
@@ -60,12 +64,20 @@ IP_INTERFACE = {
 }
 # Interfaces to add to a device that its type doesn't have.
 EXTRA_INTERFACES = {
-    ("joe-mac", "wlan0"): "ieee802.11ax",
-    ("joe-mac", "dock"): "1000base-t",  # the desk dock's Ethernet (Port Plan)
     ("switch-01", "mgmt"): "virtual",
 }
 
-WIFI_TYPE = "generic-wifi-client"
+# Minimal records preserve existing reservations until the wireless inventory.
+# Never infer a hardware model from a hostname suffix.
+RESERVATION_CLIENTS = {
+    "joe-mac": ("Workstation", "apple-mac-model-pending"),
+    "joe-iphone": ("Phone", "apple-iphone-model-pending"),
+    "appletv": ("Media player", "apple-apple-tv-model-pending"),
+    "basement-workshop-camera": ("Camera", "reolink-wi-fi-camera-model-pending"),
+    "screened-porch-camera": ("Camera", "reolink-wi-fi-camera-model-pending"),
+    "basement-utility-camera": ("Camera", "reolink-wi-fi-camera-model-pending"),
+    "water-main-camera": ("Camera", "reolink-wi-fi-camera-model-pending"),
+}
 
 
 def _rows(ws) -> list[dict]:
@@ -159,13 +171,17 @@ class Loader:
             }
             self.device[name] = self.w.ensure(self.dcim.devices, {"name": name}, data, label=f"device {name}")
 
-        # Wi-Fi-only hosts with a MAC: a device of the generic Wi-Fi type.
-        wifi = self.dcim.device_types.get(slug=WIFI_TYPE)
-        vm_names = set(self.inv.vms)
-        for name, h in self.inv.hosts.items():
-            if name in self.device or name in vm_names or name in IP_INTERFACE or not h.get("mac"):
+        # Preserve any more specific device types assigned in NetBox since seeding.
+        for name, (role, slug) in RESERVATION_CLIENTS.items():
+            if name in self.device or name in self.inv.vms or not self.inv.hosts.get(name, {}).get("mac"):
                 continue
-            role = ("Camera" if name.endswith("-camera") else "Phone" if "iphone" in name else "IoT hub")
+            existing = self.dcim.devices.get(name=name)
+            if existing:
+                self.device[name] = existing
+                continue
+            wifi = self.dcim.device_types.get(slug=slug)
+            if wifi is None:
+                raise SystemExit(f"error: missing type {slug} for {name}; run barn-netbox load device-types")
             self.device[name] = self.w.ensure(
                 self.dcim.devices, {"name": name},
                 {"role": self.roles[role].id, "device_type": wifi.id, "site": self.site.id, "status": "active"},
@@ -367,7 +383,7 @@ class Loader:
 STEPS = {
     "device-types": (None, False, "manufacturers, device types and port templates from config/netbox/device-types/"),
     "sites": (Loader.organisation, True, "site Home, locations, roles and rack-01 (spreadsheet)"),
-    "devices": (Loader.devices, True, "devices from the Devices sheet, plus Wi-Fi-only hosts from inventory.json"),
+    "devices": (Loader.devices, True, "devices from the Devices sheet, plus known reservation-only clients"),
     "cables": (Loader.cables, True, "the Cables sheet, then a direct cable per Port Plan row on a switch port"),
     "port-profiles": (Loader.port_profiles, True, "the UniFi port profile field and each switch port's value"),
     "vms": (Loader.vms, False, "cluster pve and the VMs in inventory.json"),

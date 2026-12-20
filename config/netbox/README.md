@@ -36,29 +36,83 @@ VM's template and cloud-init.
 New static addresses still follow the addressing rule: `.2-.99` in each
 VLAN (the opnsense stack's check fails otherwise).
 
-## First load
+## Hardware inventory
 
-Once the VM is up and the admin user and `netbox.api.barn` token exist (see
-`terraform/stacks/pve-01/README.md`):
+The December 2026 import used the private inventory under
+`~/Projects/barn-hardware-inventory/`. The `netbox-seed/` directory there
+holds the original scripts, input snapshots and expected Terraform export.
+The subsequent type migration and backups are in `netbox-types/` and
+`retired-device-types/` in that same folder. These are historical records.
+Use NetBox for subsequent changes.
+
+The 23 wired and passive records include the three PoE access points.
+Seven additional clients have minimal records to retain their DNS and DHCP
+reservations. The second switch is deferred. The Abode hub is wired, with
+its switch port and cable still unassigned in NetBox. The endpoint
+links do not establish the intermediate patch-panel ports. Trace each run
+before replacing a direct link with a panel path. The five Proxmox drives
+remain in device comments pending physical slot identification.
+
+### Device types
+
+The [model catalog](device-types/custom/) has 20 identified types and four
+temporary types marked `(model pending)`. Only the seven deferred clients
+use temporary types.
+
+Use the manufacturer and hardware model from the device label or management
+interface. Keep serial numbers, installed components and cables on devices.
+The Dell template has one built-in Ethernet port. The USB adapter on
+`pve-02` owns `mirror0`.
+
+Use `barn-netbox load device-types` to add missing types and component
+templates. This step does not read the workbook. It supports module bays,
+power inputs and panel port mappings. It does not install modules or
+retrofit existing devices when their type changes.
+
+When a model is confirmed, add its YAML, load the type, and reassign the
+existing device in NetBox. Check its interfaces, modules, cables, addresses
+and `barn-netbox export --check`. Update any reservation-only mapping in
+`lib/python/src/barn/netbox/load.py`. Remove a temporary definition from
+both NetBox and the catalog only after the last device has moved off it.
+
+### Wired camera names
+
+The NetBox device names and DNS labels use the following names. The IPs,
+MACs, switch ports and port profiles stay the same.
+
+| Previous label | New label | switch-01 port |
+|---|---|---|
+| `doorbell-camera` | `front-door-camera` | 14 |
+| `porch-camera` | `back-porch-camera` | 16 |
+
+The wireless `screened-porch-camera` is unchanged. The export check verifies
+NetBox only. Review the OPNsense plan for the two Dnsmasq address moves and
+hostname changes, and the UniFi plan for the two port labels. Investigate
+any proposed deletion or replacement before applying.
+
+## Legacy spreadsheet loader
+
+**Do not run the full loader with the original workbook against the current
+inventory.** The default `~/Projects/NetworkUpgrade/netbox/cabling.xlsx`
+has old camera names, generic panel sizes and deferred devices. Reusing it
+can create duplicates or overwrite hardware assignments. The loader does
+not restore modules. Use a NetBox database backup for disaster recovery.
 
 ```bash
-barn-netbox load            # --cabling defaults to ~/Projects/NetworkUpgrade/netbox/cabling.xlsx
-barn-netbox export --check  # should report "up to date"
+barn-netbox load --help
+barn-netbox export --check
 ```
 
 `load` creates, in order:
 
-1. `device-types`: manufacturers and device types from `device-types/`: `library/` holds files
-   copied unchanged from the
-   [community devicetype-library](https://github.com/netbox-community/devicetype-library),
-   `custom/` holds barn's own (patch panel, generic endpoint, PoE camera, Wi-Fi
-   client, VP2420, MS-03, OptiPlex 7070, Fios ONT). Patch panels use the
-   NetBox 4.5+ `port-mappings` format.
+1. `device-types` loads the model catalog described above. Some definitions
+   adapt the [community device type library](https://github.com/netbox-community/devicetype-library).
+   Patch panels use the NetBox 4.5+ `port-mappings` format.
 2. `sites`: site `Home`, the locations and roles from the spreadsheet, and rack
    `rack-01` in Basement.
-3. `devices`: devices from the spreadsheet's Devices sheet, plus a generic Wi-Fi client
-   device for each Wi-Fi-only host in `inventory.json` (phone, Apple TV,
-   Wi-Fi cameras).
+3. `devices` reads the Devices sheet and adds missing reservation-only clients
+   from `RESERVATION_CLIENTS` when they have a MAC in `inventory.json`.
+   The spreadsheet must use the exact manufacturer and model from the catalog.
 4. `cables`: the Cables sheet, then a direct cable for every Port Plan row that
    lands on a switch port. Patch panels in between aren't recorded yet; when
    you trace a run, replace the direct cable with the panel chain (the
@@ -79,17 +133,17 @@ lists them), e.g. `barn-netbox load device-types` after adding a YAML, or
 and a step that needs an earlier one's objects says which to run first. Only
 the sites, devices, cables and port-profiles steps read the spreadsheet.
 
-It matches by name and only adds what's missing or fixes fields that differ,
-so it's safe to rerun. Device types and their port templates are only ever
-created, never changed.
+It matches by name and updates fields that differ. The device-type step
+only creates missing types and port templates.
 
-The MS-03's interface names (`i226-LM`, `x710-0`, `x710-1`, `rtl8127`) are
-placeholders from the spreadsheet; rename them in NetBox to what Proxmox shows
-(`ip link`) once you've checked.
+The MS-03 uses hardware labels in NetBox. Proxmox reports `nic0` through
+`nic3` for `i226-LM`, `rtl8127`, `x710-0` and `x710-1`, respectively.
+The loader maps both the host and its AMT address to `i226-LM`. Verify the
+physical SFP+ port order before labeling the cables.
 
 ## Adding a port profile
 
 Add it to stacks/unifi (`local.trunks` or `local.access`) and to
-`PORT_PROFILES` in `lib/python/src/barn/netbox/load.py`, then rerun
-`barn-netbox load` to update the drop-down. The unifi stack fails its plan if
+`PORT_PROFILES` in `lib/python/src/barn/netbox/load.py`, then add the choice
+to the **UniFi port profiles** choice set in NetBox. The unifi stack fails its plan if
 NetBox names a profile it doesn't define.

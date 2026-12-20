@@ -1,0 +1,13 @@
+---
+manufacturer: HP
+model: Color LaserJet Pro M254dw
+slug: hp-color-laserjet-pro-m254dw
+part_number: T6B60A
+u_height: 0
+is_full_depth: false
+comments: Color laser printer with automatic duplex printing.
+  [Product details](https://www.hp.com/us-en/shop/pdp/hp-color-laserjet-pro-m254dw)
+interfaces:
+  - name: eth0
+    type: other
+    description: Wired endpoint. Link speed unconfirmed.

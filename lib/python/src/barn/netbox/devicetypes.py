@@ -1,9 +1,8 @@
 """Device types from YAML in the community devicetype-library format.
 
-config/netbox/device-types/library/ holds files copied as-is from
-https://github.com/netbox-community/devicetype-library; config/netbox/device-types/
-custom/ holds barn's own. Patch panels use the NetBox 4.5+ `port-mappings`
-list (front_port, front_port_position, rear_port, rear_port_position).
+config/netbox/device-types/custom/ holds barn's model definitions, including
+hardware bays. Patch panels use the NetBox 4.5+ `port-mappings` list
+(front_port, front_port_position, rear_port, rear_port_position).
 
 Only missing objects are created: an existing device type or component
 template is left as it is, so edits made in NetBox stick.
@@ -18,7 +17,10 @@ import yaml
 from barn.netbox.api import Writer, info, slugify
 
 TYPE_FIELDS = ("part_number", "u_height", "is_full_depth", "airflow", "weight", "weight_unit", "comments")
-COMPONENT_FIELDS = ("label", "type", "description", "mgmt_only", "poe_mode", "poe_type", "positions", "color")
+COMPONENT_FIELDS = (
+    "label", "type", "description", "mgmt_only", "poe_mode", "poe_type",
+    "positions", "color", "maximum_draw", "allocated_draw",
+)
 
 # YAML key -> NetBox endpoint name, in creation order (rear before front, so
 # front ports can map onto them).
@@ -27,6 +29,7 @@ COMPONENTS = (
     ("console-ports", "console_port_templates"),
     ("power-ports", "power_port_templates"),
     ("power-outlets", "power_outlet_templates"),
+    ("module-bays", "module_bay_templates"),
     ("rear-ports", "rear_port_templates"),
     ("front-ports", "front_port_templates"),
 )
@@ -61,9 +64,12 @@ def load_one(w: Writer, doc: dict) -> None:
         mappings.setdefault(str(m["front_port"]), []).append(m)
 
     for key, endpoint_name in COMPONENTS:
+        if not doc.get(key):
+            continue
         endpoint = getattr(dcim, endpoint_name)
         existing = {t.name for t in endpoint.filter(device_type_id=dt.id)}
-        rear = {t.name: t.id for t in dcim.rear_port_templates.filter(device_type_id=dt.id)}
+        if key == "front-ports":
+            rear = {t.name: t.id for t in dcim.rear_port_templates.filter(device_type_id=dt.id)}
         for comp in doc.get(key, []):
             name = str(comp["name"])
             if name in existing:

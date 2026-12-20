@@ -1,0 +1,13 @@
+---
+manufacturer: Alcatel-Lucent
+model: I-211M-L
+slug: alcatel-lucent-i-211m-l
+part_number: 3FE52343AFAD
+u_height: 0
+is_full_depth: false
+comments: Indoor Fios optical network terminal. 12 V DC, 2.5 A.
+  [Ethernet handoff](https://www.easymanua.ls/alcatel-lucent/7302/manual/737121?p=1040)
+interfaces:
+  - name: eth0
+    type: 1000base-t
+    description: RJ45 Ethernet handoff

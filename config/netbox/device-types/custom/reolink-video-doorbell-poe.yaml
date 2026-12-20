@@ -1,0 +1,13 @@
+---
+manufacturer: Reolink
+model: Video Doorbell PoE
+slug: reolink-video-doorbell-poe
+u_height: 0
+is_full_depth: false
+part_number: D340P
+interfaces:
+  - name: eth0
+    type: 100base-tx
+    poe_mode: pd
+    poe_type: type1-ieee802.3af
+comments: 5 MP camera with IEEE 802.3af PoE. [Manufacturer specifications](https://reolink.com/us/product/d340p/)

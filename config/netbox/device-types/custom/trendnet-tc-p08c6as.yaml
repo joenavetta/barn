@@ -1,0 +1,91 @@
+---
+manufacturer: TRENDnet
+model: TC-P08C6AS
+slug: trendnet-tc-p08c6as
+u_height: 0
+is_full_depth: false
+part_number: TC-P08C6AS
+comments: Cat6A shielded 8-port patch panel. Wall mount.
+rear-ports:
+  - name: '1'
+    type: 110-punch
+    positions: 1
+  - name: '2'
+    type: 110-punch
+    positions: 1
+  - name: '3'
+    type: 110-punch
+    positions: 1
+  - name: '4'
+    type: 110-punch
+    positions: 1
+  - name: '5'
+    type: 110-punch
+    positions: 1
+  - name: '6'
+    type: 110-punch
+    positions: 1
+  - name: '7'
+    type: 110-punch
+    positions: 1
+  - name: '8'
+    type: 110-punch
+    positions: 1
+front-ports:
+  - name: '1'
+    type: 8p8c
+    positions: 1
+  - name: '2'
+    type: 8p8c
+    positions: 1
+  - name: '3'
+    type: 8p8c
+    positions: 1
+  - name: '4'
+    type: 8p8c
+    positions: 1
+  - name: '5'
+    type: 8p8c
+    positions: 1
+  - name: '6'
+    type: 8p8c
+    positions: 1
+  - name: '7'
+    type: 8p8c
+    positions: 1
+  - name: '8'
+    type: 8p8c
+    positions: 1
+port-mappings:
+  - front_port: '1'
+    rear_port: '1'
+    front_port_position: 1
+    rear_port_position: 1
+  - front_port: '2'
+    rear_port: '2'
+    front_port_position: 1
+    rear_port_position: 1
+  - front_port: '3'
+    rear_port: '3'
+    front_port_position: 1
+    rear_port_position: 1
+  - front_port: '4'
+    rear_port: '4'
+    front_port_position: 1
+    rear_port_position: 1
+  - front_port: '5'
+    rear_port: '5'
+    front_port_position: 1
+    rear_port_position: 1
+  - front_port: '6'
+    rear_port: '6'
+    front_port_position: 1
+    rear_port_position: 1
+  - front_port: '7'
+    rear_port: '7'
+    front_port_position: 1
+    rear_port_position: 1
+  - front_port: '8'
+    rear_port: '8'
+    front_port_position: 1
+    rear_port_position: 1

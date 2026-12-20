@@ -1,0 +1,15 @@
+---
+manufacturer: Nabu Casa
+model: Home Assistant Yellow
+slug: nabu-casa-home-assistant-yellow
+part_number: YELLOW-KIT-STD
+u_height: 0
+is_full_depth: false
+comments: Home Assistant Yellow Kit with 12 V DC, 2 A power supply. The compute module and M.2 drive are
+  replaceable components. [Specifications](https://www.home-assistant.io/yellow/)
+interfaces:
+  - name: eth0
+    type: 1000base-t
+module-bays:
+  - name: Compute Module
+  - name: M.2
