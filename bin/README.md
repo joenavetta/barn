@@ -24,6 +24,9 @@ export PATH="$HOME/src/github.com/joenavetta/barn/bin:$PATH"   # e.g. in ~/.zshr
 
 ## 1Password item names
 
+See [Naming secrets in 1Password](../docs/secrets.md) for the access types,
+1Password categories and descriptions of the migrated items.
+
 Use `<system>.[<instance>.]<access>.<name>` in the `barn` vault. Start with
 the system the credential accesses. Include the instance for a specific host.
 Use lowercase letters, digits and hyphens within each segment. Both `barn-op`
@@ -44,8 +47,9 @@ For API credentials, use the consumer or purpose. Keep the username in its field
 
 `--system` and `--access` match the first and next-to-last title segments.
 `--service` and `--subsystem` are aliases. The `--target` filter reads the
-target tag. New items default that tag to the system. Migrated items retain
-their original tags, which may be incomplete.
+target tag, which defaults to the system. See the
+[tag examples](../docs/secrets.md#match-tags-to-the-title) for how the tags
+correspond to the item title.
 
 ## 1Password access
 
