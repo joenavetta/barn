@@ -1,6 +1,6 @@
 """Read and write the 1Password items barn-cf works on.
 
-A rotatable token is an ApiCredentials item (e.g. caddy.acme.cloudflare) with:
+A rotatable token is an ApiCredentials item (e.g. cloudflare.api.caddy-acme) with:
   credential   the token value (concealed)
   account id   Cloudflare account ID (text)
   token id     the token's ID, not its secret (text)

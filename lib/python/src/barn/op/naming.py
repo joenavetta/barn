@@ -1,4 +1,4 @@
-"""Item titles, categories and tags: <service>.<subsystem>.<name>."""
+"""Item titles, categories and tags: <system>.[<instance>.]<access>.<name>."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def parse_category(value: str) -> ItemCategory:
 
 
 def validate_segment(label: str, value: str) -> str:
-    if not _SEGMENT.match(value):
+    if not _SEGMENT.fullmatch(value):
         raise NamingError(
             f"{label} '{value}' must be lowercase letters/digits joined by '-' (e.g. pve-01)"
         )
@@ -46,43 +46,44 @@ def validate_segment(label: str, value: str) -> str:
 
 @dataclass(frozen=True)
 class ItemName:
-    service: str
-    subsystem: str
+    system: str
+    access: str
     name: str
+    instance: str | None = None
 
     def __post_init__(self) -> None:
-        validate_segment("service", self.service)
-        validate_segment("subsystem", self.subsystem)
+        validate_segment("system", self.system)
+        if self.instance is not None:
+            validate_segment("instance", self.instance)
+        validate_segment("access", self.access)
         validate_segment("name", self.name)
 
     @property
     def title(self) -> str:
-        return f"{self.service}.{self.subsystem}.{self.name}"
+        parts = (self.system, self.instance, self.access, self.name)
+        return ".".join(part for part in parts if part is not None)
 
     @classmethod
     def parse(cls, parts: str | Sequence[str]) -> "ItemName":
-        """Accept 'service.subsystem.name' or ['service', 'subsystem', 'name'].
-
-        Arguments are split on dots and the pieces joined, so any mix of the two
-        forms works as long as it adds up to exactly three segments.
-        """
+        """Accept system.[instance.]access.name as dotted or separate words."""
         if isinstance(parts, str):
             parts = [parts]
         segments = [s for p in parts for s in p.split(".")]
-        if len(segments) != 3 or not all(segments):
+        if len(segments) not in (3, 4) or not all(segments):
             given = " ".join(parts)
             raise NamingError(
-                f"'{given}' isn't an item name: give <service>.<subsystem>.<name> "
-                "or <service> <subsystem> <name>"
+                f"'{given}' isn't an item name: give <system>.[<instance>.]<access>.<name> "
+                "as a dotted title or separate words"
             )
-        return cls(*segments)
+        system, *instance, access, name = segments
+        return cls(system, access, name, instance=instance[0] if instance else None)
 
 
 ITEM_METAVAR = "<item>"
 
 
-def add_item_argument(parser: argparse.ArgumentParser, example: str = "proxmox.smtp.notifications") -> None:
-    """Positional 'item': one dotted argument or three separate ones.
+def add_item_argument(parser: argparse.ArgumentParser, example: str = "proton.smtp.proxmox") -> None:
+    """Positional 'item': one dotted argument or three or four separate words.
 
     Turn it into an ItemName with ItemName.parse(args.item).
     """
@@ -90,7 +91,7 @@ def add_item_argument(parser: argparse.ArgumentParser, example: str = "proxmox.s
         "item",
         nargs="+",
         metavar=ITEM_METAVAR,
-        help=f"<service>.<subsystem>.<name>, dotted or as three words: {example} or {example.replace('.', ' ')}",
+        help=f"<system>.[<instance>.]<access>.<name>, e.g. {example} or {example.replace('.', ' ')}",
     )
 
 

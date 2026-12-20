@@ -4,7 +4,7 @@
   Reusable modules are in `modules/`. The list of planned stacks is in
   [stacks/stacks.md](stacks/stacks.md).
 - Every stack loads `modules/globals` for shared settings and reads secrets
-  from the 1Password `Home Infrastructure` vault via the `onepassword` provider.
+  from the 1Password `barn` vault via the `onepassword` provider.
   The provider takes its credentials from the environment: the read-only
   service account token, or the desktop app (Touch ID) without one. Source
   `lib/shell/op-env.sh` from `~/.zshrc` to set them.
@@ -15,7 +15,7 @@
 
 1. `mkdir stacks/<name>` with `backend.tf` (unique `prefix`), `providers.tf`
    (load `globals`, fetch the credential, configure the provider), `main.tf`.
-2. Add its 1Password item title to `modules/globals` (naming: `<service>.<subsystem>.<name>`).
+2. Add its 1Password item title to `modules/globals` (naming: `<system>.[<instance>.]<access>.<name>`).
 3. `terraform init -backend-config=../../backend.hcl`.
 
 ## State
@@ -35,5 +35,5 @@ The legacy (pre-upgrade) state lives in the same GCS bucket under the old
 
 Run `barn-op proxmox-token <node>`. It creates the
 `terraform@pve` user and `TerraformProv` role on the node over SSH, issues a
-token, and stores it in 1Password as `terraform.proxmox.<node>`, which is
+token, and stores it in 1Password as `proxmox.<node>.api.terraform`, which is
 the item this stack reads. The token never touches your terminal.

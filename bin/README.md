@@ -16,11 +16,38 @@ export PATH="$HOME/src/github.com/joenavetta/barn/bin:$PATH"   # e.g. in ~/.zshr
 | `barn-cf link <item> --account-id ID` / `barn-cf show <item>` | Record a token's account ID and token ID on its item (once); show its name, status and last rotation. |
 | `barn-netbox export [--check]` | Write `terraform/modules/globals/inventory.json` (hosts, MACs, VMs, switch port profiles) from NetBox, the source of truth. `--check` only shows the diff. See [config/netbox/README.md](../config/netbox/README.md). |
 | `barn-netbox load [STEP ...] [--cabling FILE]` | Seed NetBox from `config/netbox/device-types/`, the cabling spreadsheet and `inventory.json`: every step, or only the ones named (`device-types`, `sites`, `devices`, `cables`, `port-profiles`, `vms`, `addresses`). Safe to rerun. |
-| `barn-op new-item <category> <service>.<subsystem>.<name> --target T --description "..."` | Create a 1Password item named `<service>.<subsystem>.<name>`. The name can also be three words (`proxmox smtp notifications`); this works for every barn-op and barn-cf command that takes an item. Category is `Login`, `Password`, `SshKey` or `ApiCredentials` (any case), and each has its own options: `barn-op new-item login --help`. `--dry-run` shows what it would create. |
-| `barn-op list-items [--service S] [--subsystem S] [--category C] [--target T] [--json]` | List items in the vault with their category and target (titles and tags only, no secrets). |
-| `barn-op proxmox-token <node>` | Create the Terraform user, role, and token on a Proxmox node over SSH and store it as `terraform.proxmox.<node>`. |
+| `barn-op new-item <category> <item> [--target T] --description "..."` | Create a 1Password item. Category is `Login`, `Password`, `SshKey` or `ApiCredentials` (any case). See `barn-op new-item login --help` for category options. Use `--dry-run` to preview. |
+| `barn-op list-items [--system S] [--access A] [--category C] [--target T] [--json]` | Filter by title, category or target tag. Shows metadata only. |
+| `barn-op proxmox-token <node>` | Create the Terraform user, role, and token on a Proxmox node over SSH and store it as `proxmox.<node>.api.terraform`. |
 | `barn-op completion {zsh,bash}` | Print a shell completion script (see below). |
 | `barn-pve-cloud-template` | Build a cloud-init VM template. Plain bash; copy it to the Proxmox node and run it there. |
+
+## 1Password item names
+
+Use `<system>.[<instance>.]<access>.<name>` in the `barn` vault. Start with
+the system the credential accesses. Include the instance for a specific host.
+Use lowercase letters, digits and hyphens within each segment. Both `barn-op`
+and `barn-cf` accept dotted titles or separate words.
+
+| Example | Meaning |
+|---------|---------|
+| `proxmox.pve-01.login.root` | Root login shared across interfaces on one host |
+| `intel-remote-management.pve-01.login.admin` | Hardware management account on the same host |
+| `unifi.login.devices` | Console-generated account for adopted switches and APs |
+| `unifi.web.admin` | Console web account |
+| `cloudflare.api.terraform-dns` | Cloudflare API credential for Terraform DNS |
+| `proton.smtp.proxmox` | SMTP credential used by Proxmox |
+
+Use `login` for shared or general access, `web` or `ssh` for an interface-specific
+login. End with the account name, or the scope for a generated shared account.
+For API credentials, use the consumer or purpose. Keep the username in its field.
+
+`--system` and `--access` match the first and next-to-last title segments.
+`--service` and `--subsystem` are aliases. The `--target` filter reads the
+target tag. New items default that tag to the system. Migrated items retain
+their original tags, which may be incomplete.
+
+## 1Password access
 
 `barn-op` and `barn-cf` use the [1Password Python SDK](https://github.com/1Password/onepassword-sdk-python).
 If a read-only 1Password service account token is set up (in the macOS
@@ -41,7 +68,7 @@ you paste are read from stdin or a hidden prompt.
 ```bash
 barn-op --help
 barn-op new-item SshKey home ssh admin --target home --description "Joe's admin key for all hosts"
-pbpaste | barn-op new-item ApiCredentials proxmox smtp notifications --target proton \
+pbpaste | barn-op new-item ApiCredentials proton smtp proxmox --target proton \
     --username notifications@cowshed.cc --description "Proxmox notification email"
 barn-op proxmox-token pve-01
 barn-op list-items --target proton

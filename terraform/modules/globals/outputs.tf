@@ -12,16 +12,16 @@ output "internal_domain" {
 }
 
 output "onepassword" {
-  description = "Vault and item titles Terraform reads secrets from (naming: <service>.<subsystem>.<name>)"
+  description = "Vault and item titles Terraform reads secrets from (naming: <system>.[<instance>.]<access>.<name>)"
   value = {
-    vault = "Home Infrastructure"
+    vault = "barn"
     items = {
-      proxmox_pve_01 = "terraform.proxmox.pve-01"
-      proxmox_pve_02 = "terraform.proxmox.pve-02"
-      cloudflare     = "terraform.cloudflare.default"
-      unifi          = "terraform.unifi.default"
-      opnsense       = "terraform.opnsense.default"
-      tailscale      = "terraform.tailscale.default" # OAuth client: username = client ID, credential = secret
+      proxmox_pve_01 = "proxmox.pve-01.api.terraform"
+      proxmox_pve_02 = "proxmox.pve-02.api.terraform"
+      cloudflare     = "cloudflare.api.terraform-dns"
+      unifi          = "unifi.api.terraform"
+      opnsense       = "opnsense.api.terraform"
+      tailscale      = "tailscale.oauth.terraform" # OAuth client: username = client ID, credential = secret
       wifi_home      = "unifi.wifi.home"
       wifi_iot       = "unifi.wifi.iot"
       wifi_guest     = "unifi.wifi.guest"

@@ -14,13 +14,12 @@ pve-01 uses `insecure = true` in `providers.tf` for now because it still
 serves its self-signed cert. Next step: ACME via Terraform with the bpg
 resources `proxmox_virtual_environment_acme_account`, `_acme_dns_plugin` and
 `_acme_certificate`. Use Cloudflare DNS-01 with a DNS-edit token scoped to
-cowshed.cc, stored in 1Password (e.g. `proxmox.acme.cloudflare`). One ACME
+cowshed.cc, stored in 1Password (e.g. `cloudflare.api.proxmox-acme`). One ACME
 account covers both nodes, and Proxmox renews the cert on its own. Then remove
 `insecure`. pve-02 needs the same.
 
-Open decisions: the Let's Encrypt contact email, and which Cloudflare token
-(globals expects `terraform.cloudflare.default`; the vault has
-`terraform.cloudflare.dns`).
+Open decisions: the Let's Encrypt contact email and which Cloudflare token
+to use for ACME. The Cloudflare Terraform stack uses `cloudflare.api.terraform-dns`.
 
 ## Prerequisites
 
@@ -46,11 +45,11 @@ if it failed.
 After it is up:
 
 1. Open `https://10.42.1.5:11443/`, finish setup, and save the local admin as
-   `unifi.webui.admin` in 1Password.
+   `unifi.web.admin` in 1Password.
 2. Adopt the switch and APs. On the Management network they find it by L2
    discovery; otherwise SSH to the device and run
    `set-inform http://10.42.1.5:8080/inform`.
-3. Create the `terraform.unifi.default` API key for the `unifi` stack.
+3. Create the `unifi.api.terraform` API key for the `unifi` stack.
 
 Ports devices need to reach: 8080/tcp (inform), 3478/udp (STUN),
 10001/udp (discovery). Web UI: 11443/tcp.
@@ -78,7 +77,7 @@ unifi's.
 
 After it is up (see `config/netbox/README.md` for the rest):
 
-1. Create the admin user and save it in 1Password as `netbox.webui.admin`:
+1. Create the admin user and save it in 1Password as `netbox.web.admin`:
    `cd /opt/netbox-docker && sudo docker compose exec netbox /opt/netbox/netbox/manage.py createsuperuser`
 2. In NetBox, Admin > API Tokens > Add: a v2 token with write enabled for that
    user. Store the whole `nbt_<key>.<token>` value as `netbox.api.barn`:

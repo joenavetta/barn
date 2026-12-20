@@ -4,7 +4,7 @@
     barn-cf link <item> --account-id ID
     barn-cf show <item>
 
-<item> is service.subsystem.name or three words: service subsystem name.
+<item> is system.[instance.]access.name, dotted or given as separate words.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ RAW = argparse.RawDescriptionHelpFormatter
 
 # The admin token: account permission "Account API Tokens Write" (dashboard:
 # Account > API Tokens > Edit). It lives only in 1Password. Default in config/barn.env.
-ADMIN_ITEM = os.environ.get("BARN_CF_ADMIN_ITEM") or "barn.cloudflare.token-admin"
+ADMIN_ITEM = os.environ.get("BARN_CF_ADMIN_ITEM") or "cloudflare.api.barn-token-admin"
 SAVE_ATTEMPTS = 3
 
 
@@ -182,10 +182,10 @@ def parser() -> argparse.ArgumentParser:
             "permissions, new secret; the old secret stops working at once. Saves the\n"
             "new value to the item, then runs the item's push hook, if it has one."
         ),
-        epilog="example:\n  barn-cf rotate terraform.cloudflare.dns --dry-run",
+        epilog="example:\n  barn-cf rotate cloudflare.api.terraform-dns --dry-run",
         formatter_class=RAW,
     )
-    add_item_argument(r, "caddy.acme.cloudflare")
+    add_item_argument(r, "cloudflare.api.caddy-acme")
     r.add_argument("--dry-run", action="store_true", help="check everything, roll nothing")
     r.add_argument("--yes", "-y", action="store_true", help="don't ask before rolling")
     r.add_argument("--skip-push", action="store_true",
@@ -200,15 +200,15 @@ def parser() -> argparse.ArgumentParser:
             "holds the token (e.g. one made with `barn-op new-item ApiCredentials`).\n"
             "The token ID is looked up by verifying the token itself."
         ),
-        epilog="example:\n  barn-cf link caddy.acme.cloudflare --account-id 0123456789abcdef0123456789abcdef",
+        epilog="example:\n  barn-cf link cloudflare.api.caddy-acme --account-id 0123456789abcdef0123456789abcdef",
         formatter_class=RAW,
     )
-    add_item_argument(lk, "caddy.acme.cloudflare")
+    add_item_argument(lk, "cloudflare.api.caddy-acme")
     lk.add_argument("--account-id", required=True, help="32-character Cloudflare account ID")
     lk.set_defaults(func=link)
 
     s = sub.add_parser("show", help="show a token's name, status and last rotation (no secrets)")
-    add_item_argument(s, "terraform.cloudflare.dns")
+    add_item_argument(s, "cloudflare.api.terraform-dns")
     s.set_defaults(func=show)
     return p
 

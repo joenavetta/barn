@@ -46,7 +46,7 @@ pveum user token add "$user" "$token" --privsep 0 --comment "Terraform (barn)" -
 async def create_terraform_token(node: str) -> None:
     naming.validate_segment("node", node)
     host = f"{node}.{config.HOME_DOMAIN}"
-    name = ItemName("terraform", "proxmox", node)
+    name = ItemName("proxmox", "api", "terraform", instance=node)
 
     # Check 1Password first so we don't mint a token we can't store.
     client = await vault.connect(write=True)
@@ -74,7 +74,7 @@ async def create_terraform_token(node: str) -> None:
     item = vault.NewItem(
         title=name.title,
         category=ItemCategory.APICREDENTIALS,
-        tags=naming.tags("terraform", "proxmox", "proxmox"),
+        tags=naming.tags(name.system, name.access, name.system),
         notes=(
             f"Proxmox API token for Terraform on {node} (https://{host}:8006/), "
             f"role {PVE_ROLE} on / (privsep off). "

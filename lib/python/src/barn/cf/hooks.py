@@ -1,7 +1,7 @@
 """Push hooks: where a rolled token has to go besides 1Password.
 
 A hook runs after the new value is saved in 1Password. Items with no hook need
-no push (Terraform reads terraform.cloudflare.dns from 1Password at plan time).
+no push (Terraform reads cloudflare.api.terraform-dns from 1Password at plan time).
 
 To wire up a consumer, write a function `(item_title, new_value) -> None` that
 raises PushError on failure, and register it in HOOKS. Mark it ready=True once
@@ -52,7 +52,7 @@ def push_caddy(item_title: str, new_value: str) -> None:
 
 
 HOOKS: dict[str, Hook] = {
-    "caddy.acme.cloudflare": Hook(
+    "cloudflare.api.caddy-acme": Hook(
         description=f"write to Caddy on {CADDY_HOST} and reload",
         push=push_caddy,
         ready=False,

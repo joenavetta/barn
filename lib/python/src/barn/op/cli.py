@@ -1,7 +1,7 @@
-"""barn-op: create and list 1Password items named <service>.<subsystem>.<name>.
+"""barn-op: create and list 1Password items named <system>.[<instance>.]<access>.<name>.
 
-    barn-op new-item <category> <service>.<subsystem>.<name> --target T --description "..."
-    barn-op list-items [--service S] [--subsystem S] [--category C] [--target T] [--json]
+    barn-op new-item <category> <system>.[<instance>.]<access>.<name> [--target T] --description "..."
+    barn-op list-items [--system S] [--access A] [--category C] [--target T] [--json]
     barn-op proxmox-token <node>
     barn-op completion {zsh,bash}
 """
@@ -37,7 +37,7 @@ NEW_ITEM_TYPES = {
         help="account with a username and password (web UIs, admin users, DB users)",
         description="Create a Login item.\nThe password is generated unless you pass --prompt.",
         example=(
-            "barn-op new-item Login opnsense webui root --target opnsense --username root \\\n"
+            "barn-op new-item Login opnsense login root --target opnsense --username root \\\n"
             f"    --url https://opnsense.{config.HOME_DOMAIN} --prompt \\\n"
             '    --description "OPNsense web UI root account"'
         ),
@@ -73,7 +73,7 @@ NEW_ITEM_TYPES = {
             "twice). It's never a command-line argument."
         ),
         example=(
-            "pbpaste | barn-op new-item ApiCredentials proxmox smtp notifications --target proton \\\n"
+            "pbpaste | barn-op new-item ApiCredentials proton smtp proxmox --target proton \\\n"
             '    --username notifications@cowshed.cc --description "Proxmox notification email"'
         ),
     ),
@@ -83,13 +83,13 @@ NEW_ITEM_TYPES = {
 def add_new_item(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser(
         "new-item",
-        help="create an item named <service>.<subsystem>.<name>",
+        help="create an item named <system>.[<instance>.]<access>.<name>",
         description=(
-            "Create a 1Password item named <service>.<subsystem>.<name>.\n\n"
-            "Give the name dotted (proxmox.smtp.notifications) or as three words\n"
-            "(proxmox smtp notifications).\n\n"
+            "Create a 1Password item named <system>.[<instance>.]<access>.<name>.\n\n"
+            "Start with the system being accessed. Include an instance for a specific host.\n"
+            "Use dots or separate words, e.g. proxmox.pve-01.login.root or unifi web admin.\n\n"
             f"The item goes in the {config.VAULT} vault, tagged\n"
-            "service/<service>, subsystem/<subsystem> and target/<target>, with the\n"
+            "service/<system>, subsystem/<access> and target/<target>, with the\n"
             "description in its notes. The category is case-insensitive.\n\n"
             "Run `barn-op new-item <category> --help` for that category's options."
         ),
@@ -105,7 +105,7 @@ def add_new_item(sub: argparse._SubParsersAction) -> None:
             formatter_class=RAW,
         )
         naming.add_item_argument(tp)
-        tp.add_argument("--target", required=True, help="system it grants access to, e.g. proton")
+        tp.add_argument("--target", help="target tag (defaults to the system in the title)")
         tp.add_argument("--description", required=True, help="what it's for; goes in the notes")
         if key == "login":
             tp.add_argument("--username", required=True, help="login name")
@@ -132,7 +132,7 @@ def build_item(args: argparse.Namespace) -> tuple[vault.NewItem, str | None]:
     item = vault.NewItem(
         title=name.title,
         category=category,
-        tags=naming.tags(name.service, name.subsystem, args.target),
+        tags=naming.tags(name.system, name.access, args.target or name.system),
         notes=args.description,
         username=getattr(args, "username", None),
         url=getattr(args, "url", None),
@@ -191,8 +191,8 @@ def add_list_items(sub: argparse._SubParsersAction) -> None:
         ),
         formatter_class=RAW,
     )
-    p.add_argument("--service", help="only titles starting with <service>.")
-    p.add_argument("--subsystem", help="only titles <service>.<subsystem>.*")
+    p.add_argument("--system", "--service", help="only titles starting with this system")
+    p.add_argument("--access", "--subsystem", help="only this access type, e.g. login or api")
     p.add_argument("--category", help=f"only this category ({', '.join(naming.CATEGORY_NAMES)})")
     p.add_argument("--target", help="only items tagged target/<target>")
     p.add_argument("--archived", action="store_true", help="list archived items instead")
@@ -205,9 +205,9 @@ def item_rows(items: list, args: argparse.Namespace) -> list[dict[str, str]]:
     rows = []
     for item in items:
         parts = item.title.split(".")
-        if args.service and parts[0].lower() != args.service.lower():
+        if args.system and parts[0].lower() != args.system.lower():
             continue
-        if args.subsystem and (len(parts) < 2 or parts[1].lower() != args.subsystem.lower()):
+        if args.access and (len(parts) not in (3, 4) or parts[-2].lower() != args.access.lower()):
             continue
         if category and item.category != category:
             continue
@@ -260,7 +260,7 @@ def add_proxmox_token(sub: argparse._SubParsersAction) -> None:
             "Create the Terraform API token on a Proxmox node and store it.\n\n"
             "Creates the terraform@pve user, TerraformProv role and API token on the node\n"
             "over SSH, and stores the token as the ApiCredentials item\n"
-            "terraform.proxmox.<node>. The token goes straight into 1Password and is\n"
+            "proxmox.<node>.api.terraform. The token goes straight into 1Password and is\n"
             f"never printed. Needs SSH as root to <node>.{config.HOME_DOMAIN}."
         ),
         formatter_class=RAW,
@@ -308,7 +308,7 @@ def cmd_completion(args: argparse.Namespace) -> int:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="barn-op",
-        description="Create and list 1Password items named <service>.<subsystem>.<name> "
+        description="Create and list 1Password items named <system>.[<instance>.]<access>.<name> "
         "(desktop app auth).",
     )
     sub = p.add_subparsers(dest="command", required=True, metavar="<command>")

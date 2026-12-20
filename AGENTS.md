@@ -31,8 +31,9 @@ configuration in Cloudflare.
 
 ## Secrets
 
-- Use the 1Password vault `Home Infrastructure` for managed credentials.
-- Follow the existing credential naming and access conventions.
+- Use the 1Password vault `barn` for managed credentials.
+- Name items `<system>.[<instance>.]<access>.<name>`, starting with the system
+  being accessed. Follow the naming and access conventions in `bin/README.md`.
 - Joe creates and rotates credentials unless he explicitly delegates that work.
 - Never include secret values, tokens, private keys, Terraform state, or saved
   plans in committed files, issues, PRs, or responses.

@@ -24,7 +24,7 @@ Services > Dnsmasq DNS & DHCP > DHCP ranges. Management (LAN) is
 ## First apply: IoT (VLAN 40)
 
 1. Create an OPNsense API user (System > Access > Users, with an API key) and
-   store the key and secret in 1Password as `terraform.opnsense.default`, an
+   store the key and secret in 1Password as `opnsense.api.terraform`, an
    API Credential (username = key, credential = secret).
 2. Check `trunk_parent` is the NIC switch-01 plugs into (Interfaces >
    Assignments shows which `igcN` is LAN). Fill in the MACs of the IoT devices
