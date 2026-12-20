@@ -76,14 +76,16 @@ bin/barn-op new-item Login proxmox.pve-01.login.root --username root \
 
 ## Item descriptions
 
-These descriptions cover the 19 items verified during the migration to
-`barn`. They describe each credential's intended use. An item can exist
+These descriptions cover the original migration to `barn` and subsequent
+additions. They describe each credential's intended use. An item can exist
 before the service that uses it is deployed.
 
 ### Logins
 
 | Item | Description |
 |---|---|
+| `camera.hikvision.login.admin` | Shared camera administrator for the driveway, back deck and back porch. Used for direct access and by Synology Surveillance Station. |
+| `camera.reolink.login.admin` | Shared camera administrator for the front door and garage. Used for direct access and by Synology Surveillance Station. |
 | `intel-remote-management.pve-01.login.admin` | Intel AMT administrator for remote power and console access to pve-01, even when Proxmox is down. |
 | `netbox.web.admin` | Administrator account for managing devices, addresses and inventory in the NetBox web interface. |
 | `opnsense.login.root` | Root account for the OPNsense firewall web interface and console. |

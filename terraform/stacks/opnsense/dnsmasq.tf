@@ -13,7 +13,7 @@ locals {
   dnsmasq_managed = [
     "homeassist", "sensorpush", "joe-mac", "joe-iphone", "appletv", "lutron", "printer",
     # Cameras VLAN (wired)
-    "doorbell-camera", "porch-camera", "garage-camera", "driveway-camera", "back-deck-camera",
+    "front-door-camera", "back-porch-camera", "garage-camera", "driveway-camera", "back-deck-camera",
     "basement-workshop-camera", "screened-porch-camera", "basement-utility-camera", "water-main-camera",
   ]
   dnsmasq_dns_only = ["synology", "pve-01-amt", "pve-02-amt", "netbox"] # static in DSM / MEBx / cloud-init
@@ -32,6 +32,17 @@ locals {
     # or it answers "firewall" with every interface address instead.
     { firewall = { ip = local.hosts.opnsense, macs = [] } },
   )
+}
+
+# Keep the existing reservations when the NetBox DNS labels change.
+moved {
+  from = opnsense_dnsmasq_host.this["doorbell-camera"]
+  to   = opnsense_dnsmasq_host.this["front-door-camera"]
+}
+
+moved {
+  from = opnsense_dnsmasq_host.this["porch-camera"]
+  to   = opnsense_dnsmasq_host.this["back-porch-camera"]
 }
 
 resource "opnsense_dnsmasq_host" "this" {

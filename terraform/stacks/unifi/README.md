@@ -74,11 +74,11 @@ DHCP before anything joins them.
 
 ## APs and switch ports (devices.tf)
 
-The three APs and the switch-01 ports are imported by MAC on the first plan
-(import blocks in `devices.tf`), so Terraform takes them over without
-re-adopting anything. It sets band steering off on each AP, names them
-after where they hang (Basement AP, Family Room AP, Second Floor AP; ap-01..03
-in Terraform and NetBox), and assigns the port profiles:
+The import blocks in `devices.tf` cover the three adopted APs and the
+existing overrides on `switch-01` ports 7, 8 and 14. Terraform sets band
+steering off and names the APs Basement AP, Family Room AP and Second Floor AP
+(`ap-01` through `ap-03` in NetBox). The table shows the port assignments
+from the NetBox export. Check the live connections before moving cables.
 
 | Port | Device | Profile |
 |---|---|---|
@@ -89,20 +89,21 @@ in Terraform and NetBox), and assigns the port profiles:
 | 6 | Lutron bridge | Access: iot |
 | 7 | SensorPush | Access: iot |
 | 8 | Home Assistant | Access: iot |
-| 14 | Doorbell | Access: cameras |
-| 16 | Porch camera | Access: cameras |
+| 14 | Front door camera (doorbell) | Access: cameras |
+| 16 | Back porch camera | Access: cameras |
 | 20 | ap-01 | Trunk: AP |
 | 21 | Back deck camera | Access: cameras |
 | 22 | Garage camera | Access: cameras |
 
-pve-02, ap-02 and ap-03 aren't pinned to a port yet; their ports keep the
-switch default (native Management, every VLAN tagged), which works for them.
+The export has no port assignments for `pve-02`, `ap-02` or `ap-03`.
+Ports without overrides use the switch default of native Management with
+every VLAN tagged.
 
-Other ports keep the switch default. The port assignments come from NetBox
-(`module.globals.switch_ports`): to move a device, move its cable in NetBox and
-set the **UniFi port profile** field on the new switch port (clear it on the
-old one), then `barn-netbox export` and plan this stack. The table above is
-what NetBox held when it took over. The first plan imports the 3 APs and
-ports 7 and 8 (the only ports that already had an override) and creates the
-other six port overrides. It should only change names, band steering and port
-profiles.
+This stack reads only `module.globals.switch_ports["switch-01"]`. Before
+moving a managed connection to a second switch, extend the stack to manage
+that switch and review its plan. Moving a profile in NetBox alone could
+remove the old override without configuring the destination.
+
+For a move within `switch-01`, update the cable and **UniFi port profile**
+in NetBox, clear the old port's profile, then run `barn-netbox export`
+and review the plan for both ports.

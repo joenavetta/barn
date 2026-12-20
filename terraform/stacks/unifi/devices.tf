@@ -16,10 +16,9 @@ locals {
   # switch-01 ports that carry something other than the switch default, from
   # NetBox (module.globals.switch_ports, see config/netbox/README.md): each interface
   # with a UniFi port profile set, named after the device its cable reaches.
-  # Ports not listed (Joe's Mac on 3, pve-02, ap-02, ap-03, the spares) keep
-  # the default: native Management with every VLAN tagged. Only ports that
-  # already had an override on the controller (7 and 8, and 14, set by hand
-  # for the doorbell) were imported; the rest were created as new overrides.
+  # Ports without overrides use the switch default of native Management
+  # with every VLAN tagged. The import block covers existing overrides on
+  # ports 7, 8 and 14. Terraform creates the other overrides.
   switch_01_ports = module.globals.switch_ports["switch-01"]
 
   port_profile_id = merge(
