@@ -1,3 +1,14 @@
+variable "port_map" {
+  description = "Source for switch assignments. Use prepare and cutover only during the two-switch move (see README)."
+  type        = string
+  default     = "netbox"
+
+  validation {
+    condition     = contains(["netbox", "prepare", "cutover"], var.port_map)
+    error_message = "port_map must be netbox, prepare or cutover."
+  }
+}
+
 variable "networks_enabled" {
   description = "Tagged networks (module.globals.networks keys) to create. Keep in step with stacks/opnsense networks_enabled"
   type        = list(string)

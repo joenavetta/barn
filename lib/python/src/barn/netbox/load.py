@@ -43,7 +43,8 @@ PROFILE_CHOICE_SET = "UniFi port profiles"
 # stack checks exported profiles against its own list. Keep the NetBox
 # choice set in sync when adding a profile.
 PORT_PROFILES = [
-    "Trunk: gateway", "Trunk: proxmox", "Trunk: AP",
+    "Trunk: gateway", "Trunk: proxmox", "Trunk: AP", "Trunk: switch",
+    "Access: management", "Disabled",
     "Access: trusted", "Access: servers", "Access: iot", "Access: local", "Access: cameras",
 ]
 

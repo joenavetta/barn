@@ -33,11 +33,8 @@ empty exclusion list would silently stop carrying new VLANs.
 2. `terraform init -backend-config=../../backend.hcl && terraform apply`.
    This creates the VLAN-only "IoT" network (VLAN 40, DHCP guarding so only
    OPNsense answers) and the "Access: iot" and trunk port profiles.
-3. In UniFi Devices > switch-01 > Ports, give the Home Assistant and
-   SensorPush ports the "Access: iot" profile. The uplink to OPNsense keeps
-   the default profile, which already carries every VLAN tagged.
 
-Port profiles are created but not assigned. Assign them per port in the UI.
+For current port assignments, see [APs and switch ports](#aps-and-switch-ports).
 
 ## Second apply: Trusted, Guest and the SSIDs
 
@@ -72,38 +69,86 @@ DHCP before anything joins them.
    10.42.40.x, cowshed-guest 10.42.60.x, cowshed-cameras 10.42.50.x. If they
    get 169.254.x, Dnsmasq on OPNsense needs an Apply (see stacks/opnsense).
 
-## APs and switch ports (devices.tf)
+## APs and switch ports
 
-The import blocks in `devices.tf` cover the three adopted APs and the
-existing overrides on `switch-01` ports 7, 8 and 14. Terraform sets band
-steering off and names the APs Basement AP, Family Room AP and Second Floor AP
-(`ap-01` through `ap-03` in NetBox). The table shows the port assignments
-from the NetBox export. Check the live connections before moving cables.
+Terraform imports the three adopted APs and historical switch-01 overrides
+on 7, 8 and 14. It names the APs Basement, Family Room and Second Floor
+and turns band steering off. Normal runs (`port_map = "netbox"`) use the
+committed NetBox export for both switches. No live NetBox access is needed.
 
-| Port | Device | Profile |
-|---|---|---|
-| 1 | OPNsense (igc0) | Trunk: gateway |
-| 2 | Driveway camera | Access: cameras |
-| 4 | pve-01 | Trunk: proxmox |
-| 5 | Printer | Access: local |
-| 6 | Lutron bridge | Access: iot |
-| 7 | SensorPush | Access: iot |
-| 8 | Home Assistant | Access: iot |
-| 14 | Front door camera (doorbell) | Access: cameras |
-| 16 | Back porch camera | Access: cameras |
-| 20 | ap-01 | Trunk: AP |
-| 21 | Back deck camera | Access: cameras |
-| 22 | Garage camera | Access: cameras |
+Only ports with an assigned profile are managed. Removing a port resource
+can leave its override in UniFi. Explicitly assign a replacement profile or
+clear the override in UniFi and check it before reusing a port.
 
-The export has no port assignments for `pve-02`, `ap-02` or `ap-03`.
-Ports without overrides use the switch default of native Management with
-every VLAN tagged.
+### Two-switch move (proposed)
 
-This stack reads only `module.globals.switch_ports["switch-01"]`. Before
-moving a managed connection to a second switch, extend the stack to manage
-that switch and review its plan. Moving a profile in NetBox alone could
-remove the old override without configuring the destination.
+[The opt-in map](../../../config/unifi/port-cutover.json) is the destination.
+**Do not patch the gateway to 21 before preparation.** The current export
+puts that port on Cameras. The controller runs on pve-01.
 
-For a move within `switch-01`, update the cable and **UniFi port profile**
-in NetBox, clear the old port's profile, then run `barn-netbox export`
-and review the plan for both ports.
+| Switch | Ports | Destination | Traffic |
+|---|---|---|---|
+| 01 | 1–5 | Front door, driveway, garage, back deck, back porch | Cameras 50, PoE |
+| 01 | 6–10 | Rear doorbell, four cameras awaiting locations | Cameras 50, PoE |
+| 01 | 13, 25 | pve-02, pve-01 X710-0 | Proxmox trunks |
+| 01 | 15, 23 | Synology LAN 1, pve-01 Intel/AMT | Management only |
+| 01 | 17–19 | Basement, family room, second floor APs | AP trunks, PoE |
+| 01 | 21 | OPNsense LAN | All VLANs |
+| 01 | 26 | switch-02 port 18 | All VLANs |
+| 01 | 14, 16, 20, 22 | Spare, NAS LAN 2, future AP, IDS | Disabled, PoE off |
+| 02 | 1–4 | Home Assistant, Lutron, SensorPush, Abode | IoT 40 |
+| 02 | 9 | Printer | Local 45 |
+| 02 | 13, 14 | Work and personal docks | Trusted 20 |
+| 02 | 17 | pve-01 X710-1, reserved for failover | Proxmox trunk |
+| 02 | 18 | switch-01 port 26 | All VLANs |
+
+Trunks use native Management. APs carry 20, 40, 50 and 60. Proxmox
+carries 40 now, plus 30, 35 and 70 as enabled. The NAS stays on Management
+pending the Servers rollout. Other ports are unmanaged, so check for manual
+overrides and leave unused jacks disconnected.
+
+### Staged procedure
+
+1. **Recover and check.** Leave WAN untouched, OPNsense LAN on 01/1
+   and one working switch link (last seen on 01/26 to 02/17). Keep local
+   console access. Verify 02/10–12 are free with native Management and
+   any required guest tags. Test each with a wired Mac for Management DHCP
+   and gateway access. Keep the Mac on 02/10. Move the existing pve-01
+   Intel cable to 02/11 and check Proxmox, UniFi and NetBox. Then move
+   pve-02 eno1 to 02/12 and check the second host. These temporary ports
+   stay outside both stages. Use 01/4 as fallback for pve-01 until cutover.
+2. **Prepare.** Clear 01/13, 15, 21, 23 and 02/18 of unrelated clients
+   including cameras and APs. Confirm 01/25 is free or the intended X710
+   and its traffic fits the Proxmox trunk. In this stack set
+   `port_map = "prepare"` in a local, ignored `port-map.auto.tfvars`.
+   Use a fresh `terraform plan` and review before `terraform apply`.
+   Expect those six destinations to be staged, with 23 temporarily a
+   Proxmox trunk. Stop for conflicting overrides, unexpected changes to
+   01/1, 01/4, 02/10–12 or 02/17, or unrelated changes. Verify the profiles in UniFi.
+3. **Move one cable at a time.** Keep the hosts and Mac on switch-02.
+   Move the switch-02 end of the uplink from 17 to 18 if needed, gateway
+   from 01/1 to 01/21 and NAS LAN 1 to 01/15. Expect brief interruptions.
+   Verify Management, UniFi and VLAN connectivity after each move. If a
+   move fails, put that cable back while both paths are available.
+4. **Cut over.** Disconnect endpoints whose ports are changing roles.
+   Confirm 01/1 and 4 and 02/17 are vacant. Set `port_map = "cutover"`
+   in the same file, review a fresh plan and apply only after checking the
+   table above. Check both uplinks and Management before connecting clients.
+   Move pve-02 to 01/13. Move the pve-01 Intel cable to 01/23 only once
+   it needs untagged Management alone. Migrate tagged guests separately
+   to 01/25 first if needed. Check each host and its guests before the
+   next move. Fall back to 02/11–12 if necessary.
+   Patch the APs, cameras, hubs, printer and docks. Verify leases, SSIDs,
+   camera streams and controller reachability. Leave the second X710
+   unplugged until the host has an active-backup bond. NAS bonding and IDS
+   mirroring are separate work.
+5. **Reconcile.** Keep the cutover setting for every run until NetBox agrees.
+   Follow the [NetBox instructions](../../../config/netbox/README.md#adding-a-port-profile).
+   Update paths, labels and profiles, then run `barn-netbox export` and
+   review the diff. From this stack verify `terraform plan -var=port_map=netbox`
+   shows no port or profile changes before removing the local setting.
+
+After cutover, reverting the variable alone can put the gateway on Cameras.
+If recovery is necessary, use the independent Management connection to
+restore the old trunks on empty ports 1 and 4 before moving cables back.
+Check each live profile after any interrupted apply. Never reuse earlier plans.

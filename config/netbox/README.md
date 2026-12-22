@@ -18,7 +18,7 @@ NetBox UI ──> barn-netbox export ──> inventory.json (PR) ──> globals
 |---|---|---|---|
 | `hosts` | `hosts`, `macs` | opnsense (Dnsmasq names and reservations, firewall aliases), unifi, pve-01 | IP addresses whose DNS name ends in `.home.cowshed.cc`, keyed by the first label. The MAC is the primary MAC of the interface the address is assigned to. |
 | `vms` | `vms` | pve-01 (cores, memory, disk) | Virtual machines in cluster `pve`: device (the node), vCPUs, memory (MB), disk (sum of virtual disks, MB / 1000 = GB). |
-| `switch_ports` | `switch_ports` | unifi (port name and profile per switch-01 port) | Interfaces on devices with the Switch role whose **UniFi port profile** custom field is set. The name is the device at the far end of the cable path, traced through patch panels; with no cable, the interface description. The port number is the interface label if that is a number, else the number at the end of its name (`Port 7`, `SFP+ 25`). |
+| `switch_ports` | `switch_ports` | unifi (port name and profile on switch-01 and switch-02) | Interfaces on devices with the Switch role whose **UniFi port profile** custom field is set. The name is the device at the far end of the cable path, traced through patch panels; with no cable, the interface description. The port number is the interface label if that is a number, else the number at the end of its name (`Port 7`, `SFP+ 25`). |
 
 Still in Terraform, not NetBox: which hosts get a Dnsmasq reservation
 (`dnsmasq_managed` in stacks/opnsense), VLANs and subnets
@@ -164,3 +164,11 @@ Add it to stacks/unifi (`local.trunks` or `local.access`) and to
 `PORT_PROFILES` in `lib/python/src/barn/netbox/load.py`, then add the choice
 to the **UniFi port profiles** choice set in NetBox. The unifi stack fails its plan if
 NetBox names a profile it doesn't define.
+
+For the [two-switch move](../../terraform/stacks/unifi/README.md#staged-procedure),
+add `Access: management`, `Trunk: switch` and `Disabled` to the choice set
+before recording the new assignments. Keep the historical port numbers
+above as import history. Record permanent panel runs and jumpers even if
+a jack has no device. Add patch cords and endpoints as verified. For a
+profiled port without a cable, use the approved port name as its interface
+description. Do not rerun the original workbook load to make these changes.
