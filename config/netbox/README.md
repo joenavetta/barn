@@ -45,9 +45,12 @@ The subsequent type migration and backups are in `netbox-types/` and
 `retired-device-types/` in that same folder. These are historical records.
 Use NetBox for subsequent changes.
 
-The 23 wired and passive records include the three PoE access points.
+The 24 wired and passive records include the three PoE access points.
 Seven additional clients have minimal records to retain their DNS and DHCP
-reservations. The second switch is deferred. The Abode hub is wired, with
+reservations. Both switches use a virtual `mgmt` interface. The primary
+MAC on `switch-02` drives its Terraform-managed Dnsmasq reservation at
+`10.42.1.3`. The `switch-01` reservation remains manual in OPNsense.
+The Abode hub is wired, with
 its switch port and cable still unassigned in NetBox. The endpoint
 links do not establish the intermediate patch-panel ports. Trace each run
 before replacing a direct link with a panel path. The five Proxmox drives
@@ -55,7 +58,7 @@ remain in device comments pending physical slot identification.
 
 ### Device types
 
-The [model catalog](device-types/custom/) has 20 identified types and four
+The [model catalog](device-types/custom/) has 21 identified types and four
 temporary types marked `(model pending)`. Only the seven deferred clients
 use temporary types.
 

@@ -61,10 +61,12 @@ IP_INTERFACE = {
     "synology": ("synology", "LAN 1"),
     "joe-mac": ("joe-mac", "wlan0"),  # its reservation is the Wi-Fi MAC, not the dock
     "switch-01": ("switch-01", "mgmt"),
+    "switch-02": ("switch-02", "mgmt"),
 }
 # Interfaces to add to a device that its type doesn't have.
 EXTRA_INTERFACES = {
     ("switch-01", "mgmt"): "virtual",
+    ("switch-02", "mgmt"): "virtual",
 }
 
 # Minimal records preserve existing reservations until the wireless inventory.

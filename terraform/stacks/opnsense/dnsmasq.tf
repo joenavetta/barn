@@ -11,6 +11,7 @@
 
 locals {
   dnsmasq_managed = [
+    "switch-02",
     "homeassist", "sensorpush", "joe-mac", "joe-iphone", "appletv", "lutron", "printer",
     # Cameras VLAN (wired)
     "front-door-camera", "back-porch-camera", "garage-camera", "driveway-camera", "back-deck-camera",
