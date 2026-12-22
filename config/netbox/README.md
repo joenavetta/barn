@@ -56,9 +56,23 @@ links do not establish the intermediate patch-panel ports. Trace each run
 before replacing a direct link with a panel path. The five Proxmox drives
 remain in device comments pending physical slot identification.
 
+### UPS monitoring
+
+`ups-01` is an [Eaton Tripp Lite SMART1500LCD](device-types/custom/eaton-tripp-lite-smart1500lcd.yaml)
+in inventory. The planned USB cable runs directly from its USB-B port to
+`USB (NUT)` on `pve-01`. This is a logical name for the host's USB-A port.
+Record the actual socket when connecting the cable, then mark the cable
+connected in NetBox. The link uses no switch or patch-panel port.
+
+Network UPS Tools (NUT) setup is pending. The
+[NUT compatibility list](https://networkupstools.org/stable-hcl.html?manufacturer=Tripp+Lite)
+lists `usbhid-ups` for this model. Verify that `upsc ups-01@localhost`
+reports the expected model, power status and battery charge before
+enabling automatic shutdown.
+
 ### Device types
 
-The [model catalog](device-types/custom/) has 21 identified types and four
+The [model catalog](device-types/custom/) has 22 identified types and four
 temporary types marked `(model pending)`. Only the seven deferred clients
 use temporary types.
 
