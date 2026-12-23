@@ -97,15 +97,6 @@ resource "unifi_port_profile" "access" {
   poe_mode              = "auto"
 }
 
-# Deleting a device_port resource leaves the controller override intact.
-# Explicitly retire the displaced profiles until these jacks are reused.
-resource "unifi_port_profile" "disabled" {
-  count    = contains(local.assigned_profiles, "Disabled") ? 1 : 0
-  name     = "Disabled"
-  forward  = "disabled"
-  poe_mode = "off"
-}
-
 # ---- Wi-Fi ---------------------------------------------------------------
 # One SSID per client network: Home, IoT, Guest and Cameras (for the Wi-Fi
 # cameras). Management and Servers stay wired.

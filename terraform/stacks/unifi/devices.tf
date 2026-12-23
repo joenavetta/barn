@@ -46,7 +46,8 @@ locals {
   port_profile_id = merge(
     { for k, p in unifi_port_profile.trunk : k => p.id },
     { for k, p in unifi_port_profile.access : k => p.id },
-    { for p in unifi_port_profile.disabled : "Disabled" => p.id },
+    # Disabled is a per-port setting. Clear any old profile assignment.
+    { Disabled = null },
   )
 }
 
@@ -89,6 +90,9 @@ resource "unifi_device_port" "switch_01" {
   index           = tonumber(each.key)
   name            = each.value.name
   port_profile_id = local.port_profile_id[each.value.profile]
+  # UniFi blocks all clients when port security has no allowed MACs.
+  port_security    = each.value.profile == "Disabled" ? { enabled = true } : null
+  tagged_vlan_mgmt = each.value.profile == "Disabled" ? "block_all" : null
 
   # Only the 24 copper ports support PoE. SFP+ ports must not set it.
   poe_mode           = tonumber(each.key) > 24 ? null : (each.value.profile == "Disabled" ? "off" : "auto")
@@ -109,11 +113,14 @@ resource "unifi_device_port" "switch_01" {
 # ---- switch-02 ports (non-PoE) --------------------------------------------
 
 resource "unifi_device_port" "switch_02" {
-  for_each           = local.switch_02_ports
-  device_mac         = module.globals.macs["switch-02"]
-  index              = tonumber(each.key)
-  name               = each.value.name
-  port_profile_id    = local.port_profile_id[each.value.profile]
+  for_each        = local.switch_02_ports
+  device_mac      = module.globals.macs["switch-02"]
+  index           = tonumber(each.key)
+  name            = each.value.name
+  port_profile_id = local.port_profile_id[each.value.profile]
+  # UniFi blocks all clients when port security has no allowed MACs.
+  port_security      = each.value.profile == "Disabled" ? { enabled = true } : null
+  tagged_vlan_mgmt   = each.value.profile == "Disabled" ? "block_all" : null
   setting_preference = "auto"
 
   lifecycle {

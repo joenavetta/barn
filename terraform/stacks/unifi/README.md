@@ -80,11 +80,18 @@ Only ports with an assigned profile are managed. Removing a port resource
 can leave its override in UniFi. Explicitly assign a replacement profile or
 clear the override in UniFi and check it before reusing a port.
 
-### Two-switch move (proposed)
+The NetBox choice `Disabled` clears the old profile, enables port security
+with no allowed MAC addresses, blocks tagged VLANs and turns off PoE where
+supported. UniFi then reports forwarding disabled and no native network.
+Setting `forward = "disabled"` alone left forwarding enabled on this controller.
 
-[The opt-in map](../../../config/unifi/port-cutover.json) is the destination.
-**Do not patch the gateway to 21 before preparation.** The current export
-puts that port on Cameras. The controller runs on pve-01.
+### Two-switch move
+
+[The opt-in map](../../../config/unifi/port-cutover.json) is **live**.
+Keep `port_map = "cutover"` in a local `port-map.auto.tfvars` in every
+checkout used for applies until the NetBox export is reconciled. The
+gateway is on 01/21. Ports 01/1 and 01/4 now carry Cameras. The controller
+runs on pve-01. Verify physical links separately from the port assignments.
 
 | Switch | Ports | Destination | Traffic |
 |---|---|---|---|
@@ -108,6 +115,10 @@ pending the Servers rollout. Other ports are unmanaged, so check for manual
 overrides and leave unused jacks disconnected.
 
 ### Staged procedure
+
+Steps 1–4 describe the original migration. The VLAN changes have been
+applied. For the remaining physical moves use the checks in step 4, then
+complete step 5. Do not repeat the preparation stage on the live wiring.
 
 1. **Recover and check.** Leave WAN untouched, OPNsense LAN on 01/1
    and one working switch link (last seen on 01/26 to 02/17). Keep local
