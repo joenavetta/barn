@@ -33,8 +33,22 @@ locals {
     "18" = local.target["switch-02"]["18"]
   })
 
-  switch_01_ports = var.port_map == "cutover" ? tomap(local.target["switch-01"]) : (
+  mapped_01 = var.port_map == "cutover" ? tomap(local.target["switch-01"]) : (
     var.port_map == "prepare" ? tomap(local.prepared_01) : local.exported_01
+  )
+  # Release the retired camera override on 16 before aggregating. Only the
+  # temporary cutover map needs this overlay. The export must describe both
+  # physical links before switching back to NetBox.
+  switch_01_ports = var.port_map == "cutover" && var.synology_link != "single" ? merge(local.mapped_01, {
+    "16" = local.mapped_01["15"]
+  }) : local.mapped_01
+  nas_ports_ready = try(
+    var.port_map != "prepare" &&
+    local.switch_01_ports["15"].name == "synology" &&
+    local.switch_01_ports["15"].profile == "Access: management" &&
+    local.switch_01_ports["16"] == local.switch_01_ports["15"] &&
+    (var.port_map != "cutover" || local.mapped_01["16"] == { name = "reserved-nas", profile = "Disabled" }),
+    false
   )
   switch_02_ports = var.port_map == "cutover" ? tomap(local.target["switch-02"]) : (
     var.port_map == "prepare" ? tomap(local.prepared_02) : local.exported_02
@@ -90,6 +104,11 @@ resource "unifi_device_port" "switch_01" {
   index           = tonumber(each.key)
   name            = each.value.name
   port_profile_id = local.port_profile_id[each.value.profile]
+
+  # UniFi takes the complete LACP member list on the lead port only.
+  op_mode           = var.synology_link == "lacp" && each.key == "15" ? "aggregate" : "switch"
+  aggregate_members = var.synology_link == "lacp" && each.key == "15" ? [15, 16] : null
+
   # UniFi blocks all clients when port security has no allowed MACs.
   port_security    = each.value.profile == "Disabled" ? { enabled = true } : null
   tagged_vlan_mgmt = each.value.profile == "Disabled" ? "block_all" : null
@@ -99,6 +118,10 @@ resource "unifi_device_port" "switch_01" {
   setting_preference = "auto"
 
   lifecycle {
+    precondition {
+      condition     = var.synology_link == "single" || local.nas_ports_ready
+      error_message = "Synology staging requires the reserved cutover pair or matching Synology Management assignments on switch-01 ports 15 and 16."
+    }
     precondition {
       condition     = contains(keys(local.port_profile_id), each.value.profile)
       error_message = "Unknown or unavailable UniFi profile on switch-01 port ${each.key}: ${each.value.profile}."

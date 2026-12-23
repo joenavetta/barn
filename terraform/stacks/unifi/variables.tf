@@ -1,3 +1,14 @@
+variable "synology_link" {
+  description = "Synology on switch-01. Keep single until ready, stage port 16 with prepare, then coordinate lacp with DSM."
+  type        = string
+  default     = "single"
+
+  validation {
+    condition     = contains(["single", "prepare", "lacp"], var.synology_link)
+    error_message = "synology_link must be single, prepare or lacp."
+  }
+}
+
 variable "port_map" {
   description = "Source for switch assignments. Use prepare and cutover only during the two-switch move (see README)."
   type        = string

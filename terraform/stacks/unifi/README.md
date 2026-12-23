@@ -87,9 +87,17 @@ Setting `forward = "disabled"` alone left forwarding enabled on this controller.
 
 ### Two-switch move
 
-[The opt-in map](../../../config/unifi/port-cutover.json) is **live**.
-Keep `port_map = "cutover"` in a local `port-map.auto.tfvars` in every
-checkout used for applies until the NetBox export is reconciled. The
+[The opt-in map](../../../config/unifi/port-cutover.json) with the Synology
+LACP overlay is **live**. Keep both settings in `port-map.auto.tfvars`
+in every checkout used for applies. Use a checkout containing the LACP
+configuration. The original map alone would disable the second NAS link.
+
+```hcl
+port_map      = "cutover"
+synology_link = "lacp"
+```
+
+Keep `port_map` until the NetBox export is reconciled. The
 gateway is on 01/21. Ports 01/1 and 01/4 now carry Cameras. The controller
 runs on pve-01. Verify physical links separately from the port assignments.
 
@@ -98,11 +106,12 @@ runs on pve-01. Verify physical links separately from the port assignments.
 | 01 | 1–5 | Front door, driveway, garage, back deck, back porch | Cameras 50, PoE |
 | 01 | 6–10 | Rear doorbell, four cameras awaiting locations | Cameras 50, PoE |
 | 01 | 13, 25 | pve-02, pve-01 X710-0 | Proxmox trunks |
-| 01 | 15, 23 | Synology LAN 1, pve-01 Intel/AMT | Management only |
+| 01 | 15, 16 | Synology LAN 1 and LAN 2, LACP with lead port 15 | Management only |
+| 01 | 23 | pve-01 Intel/AMT | Management only |
 | 01 | 17–19 | Basement, family room, second floor APs | AP trunks, PoE |
 | 01 | 21 | OPNsense LAN | All VLANs |
 | 01 | 26 | switch-02 port 18 | All VLANs |
-| 01 | 14, 16, 20, 22 | Spare, NAS LAN 2, future AP, IDS | Disabled, PoE off |
+| 01 | 14, 20, 22 | Spare, future AP, IDS | Disabled, PoE off |
 | 02 | 1–4 | Home Assistant, Lutron, SensorPush, Abode | IoT 40 |
 | 02 | 9 | Printer | Local 45 |
 | 02 | 13, 14 | Work and personal docks | Trusted 20 |
@@ -113,6 +122,52 @@ Trunks use native Management. APs carry 20, 40, 50 and 60. Proxmox
 carries 40 now, plus 30, 35 and 70 as enabled. The NAS stays on Management
 pending the Servers rollout. Other ports are unmanaged, so check for manual
 overrides and leave unused jacks disconnected.
+
+### Synology LACP on switch-01
+
+Bond 1 is active. DSM confirmed the bond and UniFi reported both members
+active at 1 Gb/s each with Management untagged. The procedure below documents
+the migration from a single link. Do not run preparation again on the bond.
+
+The DS420+ has two 1 Gb/s interfaces. `synology_link` defaults to
+`"single"` and is independent of `port_map`. Keep `port_map = "cutover"`
+throughout this operation. Use the same ignored `port-map.auto.tfvars` to
+persist each step. Run a fresh `terraform plan` and review before each
+`terraform apply`. The stack changes UniFi only.
+
+1. Verify DSM admin access from a working Management path, independent
+   access to UniFi and a window for an interruption to storage and camera
+   recording. Record DSM's IP, mask, gateway, DNS and MTU. Check that
+   [SMB3 Multichannel](https://kb.synology.com/en-global/DSM/help/SMBService/smbservice_smb_settings?version=7)
+   is off and LAN 2 has no other use. Keep LAN 1 on 15. Patch LAN 2 to
+   disabled port 16.
+2. Set `synology_link = "prepare"`. Only 16 should change to the same
+   untagged Management access profile as 15. Verify both physical links
+   at 1 Gb/s, LAN 2's identity and continued access to DSM on LAN 1.
+   Stop if either link is missing or LAN 2 conflicts with LAN 1's address.
+3. Stage [Create Bond in DSM](https://kb.synology.com/en-us/DSM/help/DSM/AdminCenter/connection_network_linkaggr?version=7)
+   under Control Panel → Network → Network Interface. Select LAN 1 and
+   LAN 2 with IEEE 802.3ad Dynamic Link Aggregation (Balance-TCP if Open
+   vSwitch is already in use). Preserve the static address `10.42.1.10/24`,
+   gateway `10.42.1.1`, DNS and MTU. Leave VLAN tagging off. Confirm the
+   observed settings agree before continuing.
+4. Coordinate the DSM submission with `synology_link = "lacp"`. From
+   prepare, expect only 15 to change to aggregate mode with members
+   `[15, 16]`. Have the reviewed switch change ready to execute from
+   the independent admin connection as soon as DSM accepts the bond.
+   Either side may lose NAS connectivity until the other side is ready.
+5. Verify both links participate in the same LACP group in UniFi and
+   DSM, Management is untagged, DSM and file services work, and camera
+   recording has resumed. Check for a clean Terraform plan. Keep the
+   `lacp` setting in future runs. For the NetBox handoff, record both
+   physical cables, both Management profiles and the logical bond.
+   The export supplies names and profiles. Terraform owns LACP membership.
+
+For rollback, coordinate removal of the DSM bond with a return to
+`synology_link = "prepare"` on the switch. If only one side changed,
+restore that side first. Confirm independent LAN 1 access at the original
+IP before disconnecting LAN 2 and returning to `"single"` on the cutover
+map. After NetBox handoff, standalone assignments follow the export.
 
 ### Staged procedure
 
@@ -151,13 +206,14 @@ complete step 5. Do not repeat the preparation stage on the live wiring.
    next move. Fall back to 02/11–12 if necessary.
    Patch the APs, cameras, hubs, printer and docks. Verify leases, SSIDs,
    camera streams and controller reachability. Leave the second X710
-   unplugged until the host has an active-backup bond. NAS bonding and IDS
-   mirroring are separate work.
+   unplugged until the host has an active-backup bond. NAS bonding is
+   covered above. IDS mirroring is separate work.
 5. **Reconcile.** Keep the cutover setting for every run until NetBox agrees.
    Follow the [NetBox instructions](../../../config/netbox/README.md#adding-a-port-profile).
    Update paths, labels and profiles, then run `barn-netbox export` and
    review the diff. From this stack verify `terraform plan -var=port_map=netbox`
-   shows no port or profile changes before removing the local setting.
+   shows no port or profile changes before removing only the `port_map`
+   setting. Keep `synology_link = "lacp"`.
 
 After cutover, reverting the variable alone can put the gateway on Cameras.
 If recovery is necessary, use the independent Management connection to
