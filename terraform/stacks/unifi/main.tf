@@ -39,7 +39,7 @@ locals {
   trunks = merge({
     # OPNsense LAN port: every VLAN.
     "Trunk: gateway" = ["trusted", "servers", "proxy", "iot", "local", "cameras", "guest", "exitnode"]
-    # pve-01 and pve-02 (vmbr0 VLAN-aware): host on Management, guests tagged.
+    # Native Management with guest VLANs available to VLAN-aware bridges.
     "Trunk: proxmox" = ["servers", "proxy", "iot", "exitnode"]
     # U7 APs: one VLAN per SSID.
     "Trunk: AP" = ["trusted", "iot", "guest", "cameras"]

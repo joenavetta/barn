@@ -45,16 +45,31 @@ The subsequent type migration and backups are in `netbox-types/` and
 `retired-device-types/` in that same folder. These are historical records.
 Use NetBox for subsequent changes.
 
-The 24 wired and passive records include the three PoE access points.
+The original 24 wired and passive records include the three PoE access points.
 Seven additional clients have minimal records to retain their DNS and DHCP
 reservations. Both switches use a virtual `mgmt` interface. The primary
 MAC on `switch-02` drives its Terraform-managed Dnsmasq reservation at
 `10.42.1.3`. The `switch-01` reservation remains manual in OPNsense.
-The Abode hub is wired, with
-its switch port and cable still unassigned in NetBox. The endpoint
-links do not establish the intermediate patch-panel ports. Trace each run
-before replacing a direct link with a panel path. The five Proxmox drives
-remain in device comments pending physical slot identification.
+
+### Two-switch handoff
+
+NetBox records 16 permanent inter-panel runs, five panel jumpers and
+the three runs to the office plate. Office jack 3 serves the printer.
+Jacks 1 and 2 are assigned to the work and personal docks. The dock
+links were down at handoff, so only their fixed runs are recorded.
+The five installed cameras and three APs trace through their panels.
+
+The 32 profiled interfaces include 20 connected switch ports and 12
+reservations or disabled ports named by description. Abode on 02/4
+and the backup X710 on 02/17 had no link. Confirm a connection before
+recording it, then check the exported name against the intended label.
+The five Proxmox drives remain in device comments pending physical slot
+identification.
+
+Synology LAN 1 and LAN 2 form Bond 1 on 01/15–16. The Management IP
+belongs to the bond. Both switch profiles are `Access: management`.
+[UniFi Terraform](../../terraform/stacks/unifi/README.md#synology-lacp-on-switch-01)
+configures LACP membership.
 
 ### UPS monitoring
 
@@ -72,7 +87,7 @@ enabling automatic shutdown.
 
 ### Device types
 
-The [model catalog](device-types/custom/) has 22 identified types and four
+The [model catalog](device-types/custom/) includes a generic three-port office plate and four
 temporary types marked `(model pending)`. Only the seven deferred clients
 use temporary types.
 
@@ -131,10 +146,8 @@ barn-netbox export --check
    from `RESERVATION_CLIENTS` when they have a MAC in `inventory.json`.
    The spreadsheet must use the exact manufacturer and model from the catalog.
 4. `cables`: the Cables sheet, then a direct cable for every Port Plan row that
-   lands on a switch port. Patch panels in between aren't recorded yet; when
-   you trace a run, replace the direct cable with the panel chain (the
-   spreadsheet's README sheet shows how) and the export still names the port
-   after the device at the end.
+   lands on a switch port. The legacy loader omits intermediate panels. Replaying it would
+   conflict with the live traced paths.
 5. `port-profiles`: the **UniFi port profile** custom field (a drop-down of the profiles
    stacks/unifi defines) and its value on each switch port in
    `inventory.json`.
@@ -166,8 +179,8 @@ to the **UniFi port profiles** choice set in NetBox. The unifi stack fails its p
 NetBox names a profile it doesn't define.
 
 For the [two-switch move](../../terraform/stacks/unifi/README.md#staged-procedure),
-add `Access: management`, `Trunk: switch` and `Disabled` to the choice set
-before recording the new assignments. Keep the historical port numbers
+the choice set now includes `Access: management`, `Trunk: switch` and
+`Disabled`. Keep the historical port numbers
 above as import history. Record permanent panel runs and jumpers even if
 a jack has no device. Add patch cords and endpoints as verified. For a
 profiled port without a cable, use the approved port name as its interface

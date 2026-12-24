@@ -87,19 +87,18 @@ Setting `forward = "disabled"` alone left forwarding enabled on this controller.
 
 ### Two-switch move
 
-[The opt-in map](../../../config/unifi/port-cutover.json) with the Synology
-LACP overlay is **live**. Keep both settings in `port-map.auto.tfvars`
-in every checkout used for applies. Use a checkout containing the LACP
-configuration. The original map alone would disable the second NAS link.
+Both switches now use the NetBox export. The defaults are
+`port_map = "netbox"` and `synology_link = "lacp"`. No local override
+is required. Before planning from an older checkout, update to the
+reconciled inventory and remove any stale `port_map` override.
 
-```hcl
-port_map      = "cutover"
-synology_link = "lacp"
-```
+The [cutover snapshot](../../../config/unifi/port-cutover.json) predates
+the NAS bond. Its LACP overlay matches the 32 exported assignments at
+handoff. Keep routine changes in NetBox. A reserved port can have a
+profile and description without a connected cable.
 
-Keep `port_map` until the NetBox export is reconciled. The
-gateway is on 01/21. Ports 01/1 and 01/4 now carry Cameras. The controller
-runs on pve-01. Verify physical links separately from the port assignments.
+The gateway is on 01/21. Ports 01/1 and 01/4 carry Cameras. Both Proxmox
+management links are on switch-01. The controller runs on pve-01.
 
 | Switch | Ports | Destination | Traffic |
 |---|---|---|---|
@@ -129,11 +128,10 @@ Bond 1 is active. DSM confirmed the bond and UniFi reported both members
 active at 1 Gb/s each with Management untagged. The procedure below documents
 the migration from a single link. Do not run preparation again on the bond.
 
-The DS420+ has two 1 Gb/s interfaces. `synology_link` defaults to
-`"single"` and is independent of `port_map`. Keep `port_map = "cutover"`
-throughout this operation. Use the same ignored `port-map.auto.tfvars` to
-persist each step. Run a fresh `terraform plan` and review before each
-`terraform apply`. The stack changes UniFi only.
+The DS420+ has two 1 Gb/s interfaces. The original migration used
+`port_map = "cutover"` and started with `synology_link = "single"`.
+The live default is now `"lacp"`. Review a fresh plan before changing
+either member. The stack changes UniFi only.
 
 1. Verify DSM admin access from a working Management path, independent
    access to UniFi and a window for an interruption to storage and camera
@@ -171,9 +169,10 @@ map. After NetBox handoff, standalone assignments follow the export.
 
 ### Staged procedure
 
-Steps 1–4 describe the original migration. The VLAN changes have been
-applied. For the remaining physical moves use the checks in step 4, then
-complete step 5. Do not repeat the preparation stage on the live wiring.
+The following steps are a record of the completed migration. The old
+preparation stage depended on the pre-cutover export and a single NAS
+link. Do not replay it on the current wiring. For future moves, trace
+the cables in NetBox and review a new plan with the current defaults.
 
 1. **Recover and check.** Leave WAN untouched, OPNsense LAN on 01/1
    and one working switch link (last seen on 01/26 to 02/17). Keep local
@@ -208,14 +207,12 @@ complete step 5. Do not repeat the preparation stage on the live wiring.
    camera streams and controller reachability. Leave the second X710
    unplugged until the host has an active-backup bond. NAS bonding is
    covered above. IDS mirroring is separate work.
-5. **Reconcile.** Keep the cutover setting for every run until NetBox agrees.
-   Follow the [NetBox instructions](../../../config/netbox/README.md#adding-a-port-profile).
-   Update paths, labels and profiles, then run `barn-netbox export` and
-   review the diff. From this stack verify `terraform plan -var=port_map=netbox`
-   shows no port or profile changes before removing only the `port_map`
-   setting. Keep `synology_link = "lacp"`.
+5. **Reconcile.** Record the cables, profiles, reserved port descriptions
+   and DSM bond in [NetBox](../../../config/netbox/README.md#adding-a-port-profile).
+   Run `barn-netbox export` and review the diff. At handoff both the cutover
+   and NetBox plans showed no changes. Remove the local `port_map` setting
+   and verify the default plan also shows no changes.
 
-After cutover, reverting the variable alone can put the gateway on Cameras.
-If recovery is necessary, use the independent Management connection to
-restore the old trunks on empty ports 1 and 4 before moving cables back.
-Check each live profile after any interrupted apply. Never reuse earlier plans.
+Never use the old single-switch export on the current wiring. It assigns
+the gateway port to Cameras. Keep independent management access available
+during recovery and verify both switches before moving another cable.

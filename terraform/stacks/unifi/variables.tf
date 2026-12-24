@@ -1,7 +1,7 @@
 variable "synology_link" {
-  description = "Synology on switch-01. Keep single until ready, stage port 16 with prepare, then coordinate lacp with DSM."
+  description = "Synology on switch-01 ports 15 and 16. Keep lacp for DSM Bond 1. Use prepare or single only for a coordinated migration."
   type        = string
-  default     = "single"
+  default     = "lacp"
 
   validation {
     condition     = contains(["single", "prepare", "lacp"], var.synology_link)
