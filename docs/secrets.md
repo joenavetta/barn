@@ -100,6 +100,7 @@ before the service that uses it is deployed.
 |---|---|
 | `cloudflare.api.barn-token-admin` | `barn-cf` uses this token with Account API Tokens Write permission to rotate Cloudflare account tokens. |
 | `cloudflare.api.caddy-acme` | Cloudflare token for Caddy to complete ACME DNS-01 challenges when issuing or renewing TLS certificates. |
+| `cloudflare.api.proxmox-acme` | Both standalone Proxmox hosts use this account-owned token for DNS-01. Zone Read and DNS Write are limited to `cowshed.cc`. After rotation follow the [certificate runbook](../terraform/stacks/proxmox-acme.md). |
 | `cloudflare.api.terraform-dns` | Cloudflare token for Terraform to manage DNS records for `cowshed.cc`. |
 | `netbox.api.barn` | NetBox token for `barn-netbox` to load data and export the inventory used by Terraform. |
 | `opnsense.api.terraform` | Terraform uses this administrative API key and secret to manage OPNsense firewall rules, DNS and DHCP reservations. |
