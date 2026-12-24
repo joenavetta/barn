@@ -10,28 +10,27 @@ content type. No guests or templates are declared here yet.
 Use a network with access to Management. Start in the repository root with
 the SSH agent unlocked and the [backend](../../README.md#state) configured.
 
+The guest provider verifies TLS for `pve-02.home.cowshed.cc` on port 8006.
+On a new install, issue the management certificate with the
+[dedicated certificate stack](../proxmox-acme.md) before running this
+stack. Check the hostname, trust chain and management address from the
+admin Mac. Expect HTTP 200 from `10.42.1.22`.
+
+```bash
+curl -fsS -o /dev/null -w '%{http_code} %{remote_ip}\n' https://pve-02.home.cowshed.cc:8006/
+```
+
+If verification fails, check DNS and the certificate on the node.
+Keep TLS verification enabled while troubleshooting.
+
+Once the endpoint is trusted, run the plan from the repository root.
+
 ```bash
 . lib/shell/op-env.sh
 cd terraform/stacks/pve-02
 terraform init -backend-config=../../backend.hcl
 terraform validate
 terraform plan
-```
-
-Until [#31](https://github.com/joenavetta/barn/issues/31), the Mac may reject
-the Proxmox private CA. On the trusted admin network, first verify the
-hostname and certificate against the public CA fetched over authenticated
-SSH. If the CA check fails, stop. The last command skips the provider's
-own TLS verification for that plan only. The separate check cannot protect
-the subsequent request against interception. Keep verification enabled
-by default and remove the exception once the trusted certificate is live.
-
-```bash
-host=pve-02.home.cowshed.cc
-ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "root@$host" \
-  'cat /etc/pve/pve-root-ca.pem' > .terraform/pve-02-ca.pem &&
-curl -fsS --cacert .terraform/pve-02-ca.pem "https://$host:8006/" -o /dev/null &&
-PROXMOX_VE_INSECURE=true terraform plan
 ```
 
 Expect the node read to report `pve-02` and the initial plan to show no
@@ -82,14 +81,13 @@ changes. No apply is needed to check access.
    before considering rotation. The provider uses the root SSH agent
    separately for snippet uploads.
 5. Run the plan above. The provider has no Linux bridge data source.
-   To check the actual token's bridge access from this stack, use the
-   authenticated CA file above while the host uses the Proxmox CA.
-   After #31, omit the `--cacert` option. Expect active `vmbr0` on `nic0`.
+   Check the Terraform token's bridge access over HTTPS. Expect
+   active `vmbr0` on `nic0`.
 
    ```bash
    op read 'op://barn/proxmox.pve-02.api.terraform/credential' |
      sed 's/^/Authorization: PVEAPIToken=/' |
-     curl -fsS --cacert .terraform/pve-02-ca.pem -H @- \
+     curl -fsS -H @- \
        'https://pve-02.home.cowshed.cc:8006/api2/json/nodes/pve-02/network?type=bridge' |
      python3 -c 'import json,sys; print([(b["iface"], b["active"], b.get("bridge_ports")) for b in json.load(sys.stdin)["data"]])'
    ```
