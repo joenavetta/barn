@@ -1,4 +1,4 @@
-# Install: brew install pre-commit tflint gitleaks && pre-commit install
+# Install: brew install pre-commit gitleaks && brew install --cask terraform-linters/tap/tflint && pre-commit install
 repos:
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.96.1

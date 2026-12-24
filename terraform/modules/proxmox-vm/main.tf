@@ -38,8 +38,9 @@ resource "proxmox_virtual_environment_vm" "this" {
   }
 
   initialization {
-    datastore_id      = var.datastore
-    user_data_file_id = var.user_data_file_id
+    datastore_id        = var.datastore
+    user_data_file_id   = var.user_data_file_id
+    vendor_data_file_id = var.vendor_data_file_id
 
     dynamic "dns" {
       for_each = length(var.dns_servers) > 0 ? [1] : []
@@ -63,5 +64,11 @@ resource "proxmox_virtual_environment_vm" "this" {
         keys = var.ssh_public_keys
       }
     }
+  }
+
+  # The template only matters when the VM is created. The provider replaces
+  # the VM when clone changes, so a new template must not reach existing ones.
+  lifecycle {
+    ignore_changes = [clone]
   }
 }

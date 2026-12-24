@@ -6,10 +6,13 @@ locals {
 }
 
 # Exercise the node API even when this stack has no guests.
+# tflint-ignore: terraform_unused_declarations
 data "proxmox_virtual_environment_node" "host" {
   node_name = local.node
 }
 
+# Read only for its postconditions.
+# tflint-ignore: terraform_unused_declarations
 data "proxmox_datastores" "host" {
   node_name = local.node
 

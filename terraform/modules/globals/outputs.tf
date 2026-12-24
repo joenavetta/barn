@@ -37,6 +37,23 @@ output "proxmox_nodes" {
   }
 }
 
+# Debian templates that bin/barn-pve-templates prepares on each node, pinned in
+# config/proxmox/templates.json. Used when a guest is created; the guest
+# modules ignore later changes, so a refresh doesn't replace anything.
+locals {
+  proxmox_templates = jsondecode(file("${path.module}/../../../config/proxmox/templates.json"))
+}
+
+output "proxmox_templates" {
+  description = "Pinned Debian templates: VM template VMID, LXC template file ID, guest-agent vendor data and each node's disk datastore"
+  value = {
+    vm_id               = local.proxmox_templates.vm.vm_id
+    lxc_file_id         = "local:vztmpl/${local.proxmox_templates.lxc.file}"
+    vendor_data_file_id = "local:snippets/vendor-qemu-agent.yaml"
+    disk_datastores     = { for name, n in local.proxmox_templates.nodes : name => n.disk_datastore }
+  }
+}
+
 # Addressing, the same in every VLAN: .1 is the OPNsense gateway, .2-.99 are
 # static (the hosts map below, as DHCP reservations or set on the device), and
 # .100-.199 is the Dnsmasq DHCP range (dhcp_ranges). .200-.254 are spare.

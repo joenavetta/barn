@@ -1,0 +1,18 @@
+{
+  "_comment": "Pinned Debian templates for both Proxmox nodes. bin/barn-pve-templates builds them and terraform/modules/globals exposes them. See config/proxmox/README.md to refresh.",
+  "vm": {
+    "vm_id": 9001,
+    "name": "debian-13-20261217-2695",
+    "image_url": "https://cloud.debian.org/images/cloud/trixie/20261217-2695/debian-13-genericcloud-amd64-20261217-2695.qcow2",
+    "image_sha512": "95353a3ba8480eb3560ccbb6cff82738d9d0fb066cc30fff9ce8d6978468f8cb82d5b935b8f150d3f481f33dba62be6b2236e7a79111e33569762269867a2e42"
+  },
+  "lxc": {
+    "file": "debian-13-standard_13.6-1_amd64.tar.zst",
+    "url": "https://download.proxmox.com/images/system/debian-13-standard_13.6-1_amd64.tar.zst",
+    "sha512": "4c0c27ca6ceab5ef0b84db57825a00f26157ef1854bafe97297813e1cbe8ecb8cc9c453cab6b3b0efe1ba193a50c47ece1e41d950e411b8730b835b71e9e754b"
+  },
+  "nodes": {
+    "pve-01": { "disk_datastore": "local-zfs" },
+    "pve-02": { "disk_datastore": "local-lvm" }
+  }
+}
