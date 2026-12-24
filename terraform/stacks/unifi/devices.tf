@@ -13,26 +13,56 @@ locals {
     ap-03 = { mac = "cc:35:d9:d8:2c:38", model = "U7 Pro XG", name = "Second Floor AP" }
   }
 
-  # switch-01 ports that carry something other than the switch default, from
-  # NetBox (module.globals.switch_ports, see config/netbox/README.md): each interface
-  # with a UniFi port profile set, named after the device its cable reaches.
-  # Ports without overrides use the switch default of native Management
-  # with every VLAN tagged. The import block covers existing overrides on
-  # ports 7, 8 and 14. Terraform creates the other overrides.
-  switch_01_ports = module.globals.switch_ports["switch-01"]
+  # Preserve the existing resource addresses on switch-01. The temporary
+  # stages use the same keys, so a port moving between VLANs updates in place.
+  target      = jsondecode(file("${path.module}/../../../config/unifi/port-cutover.json"))
+  exported_01 = tomap(module.globals.switch_ports["switch-01"])
+  exported_02 = tomap(try(module.globals.switch_ports["switch-02"], {}))
+
+  # Keep the original gateway (1), controller host (4) and switch-02 uplink
+  # (17) usable while staging their destinations. Allow tagged guests on 23
+  # until pve-01's bridge has moved to the X710.
+  prepared_01 = merge(local.exported_01, {
+    "13" = local.target["switch-01"]["13"]
+    "15" = local.target["switch-01"]["15"]
+    "21" = local.target["switch-01"]["21"]
+    "23" = { name = "pve-01", profile = "Trunk: proxmox" }
+    "25" = local.target["switch-01"]["25"]
+  })
+  prepared_02 = merge(local.exported_02, {
+    "18" = local.target["switch-02"]["18"]
+  })
+
+  mapped_01 = var.port_map == "cutover" ? tomap(local.target["switch-01"]) : (
+    var.port_map == "prepare" ? tomap(local.prepared_01) : local.exported_01
+  )
+  # Release the retired camera override on 16 before aggregating. Only the
+  # temporary cutover map needs this overlay. The export must describe both
+  # physical links before switching back to NetBox.
+  switch_01_ports = var.port_map == "cutover" && var.synology_link != "single" ? merge(local.mapped_01, {
+    "16" = local.mapped_01["15"]
+  }) : local.mapped_01
+  nas_ports_ready = try(
+    var.port_map != "prepare" &&
+    local.switch_01_ports["15"].name == "synology" &&
+    local.switch_01_ports["15"].profile == "Access: management" &&
+    local.switch_01_ports["16"] == local.switch_01_ports["15"] &&
+    (var.port_map != "cutover" || local.mapped_01["16"] == { name = "reserved-nas", profile = "Disabled" }),
+    false
+  )
+  switch_02_ports = var.port_map == "cutover" ? tomap(local.target["switch-02"]) : (
+    var.port_map == "prepare" ? tomap(local.prepared_02) : local.exported_02
+  )
+  assigned_profiles = toset([
+    for p in concat(values(local.switch_01_ports), values(local.switch_02_ports)) : p.profile
+  ])
 
   port_profile_id = merge(
     { for k, p in unifi_port_profile.trunk : k => p.id },
     { for k, p in unifi_port_profile.access : k => p.id },
+    # Disabled is a per-port setting. Clear any old profile assignment.
+    { Disabled = null },
   )
-}
-
-# A profile typed in NetBox must be one this stack defines.
-check "switch_port_profiles_exist" {
-  assert {
-    condition     = alltrue([for p in values(local.switch_01_ports) : contains(keys(local.port_profile_id), p.profile)])
-    error_message = "NetBox sets a UniFi port profile this stack doesn't have (or whose network isn't enabled): ${join(", ", distinct([for p in values(local.switch_01_ports) : p.profile if !contains(keys(local.port_profile_id), p.profile)]))}"
-  }
 }
 
 # ---- Access points ---------------------------------------------------------
@@ -60,9 +90,7 @@ resource "unifi_device" "ap" {
 
 # ---- switch-01 ports -------------------------------------------------------
 # One resource per port, so a mistake on one port doesn't rewrite the others.
-# Ports 1 (OPNsense) and 4 (pve-01, which runs the controller) keep Management
-# untagged with either profile, so moving them doesn't cut off the gateway or
-# the controller.
+# The adoption imports are for the three historical overrides only.
 
 import {
   for_each = { for k, v in local.switch_01_ports : k => v if contains(["7", "8", "14"], k) }
@@ -77,8 +105,55 @@ resource "unifi_device_port" "switch_01" {
   name            = each.value.name
   port_profile_id = local.port_profile_id[each.value.profile]
 
-  # What the controller stores for these ports today; set so the plan doesn't
-  # clear them.
-  poe_mode           = "auto"
+  # UniFi takes the complete LACP member list on the lead port only.
+  op_mode           = var.synology_link == "lacp" && each.key == "15" ? "aggregate" : "switch"
+  aggregate_members = var.synology_link == "lacp" && each.key == "15" ? [15, 16] : null
+
+  # UniFi blocks all clients when port security has no allowed MACs.
+  port_security    = each.value.profile == "Disabled" ? { enabled = true } : null
+  tagged_vlan_mgmt = each.value.profile == "Disabled" ? "block_all" : null
+
+  # Only the 24 copper ports support PoE. SFP+ ports must not set it.
+  poe_mode           = tonumber(each.key) > 24 ? null : (each.value.profile == "Disabled" ? "off" : "auto")
   setting_preference = "auto"
+
+  lifecycle {
+    precondition {
+      condition     = var.synology_link == "single" || local.nas_ports_ready
+      error_message = "Synology staging requires the reserved cutover pair or matching Synology Management assignments on switch-01 ports 15 and 16."
+    }
+    precondition {
+      condition     = contains(keys(local.port_profile_id), each.value.profile)
+      error_message = "Unknown or unavailable UniFi profile on switch-01 port ${each.key}: ${each.value.profile}."
+    }
+    precondition {
+      condition     = contains([for i in range(1, 27) : tostring(i)], each.key)
+      error_message = "Invalid switch-01 port ${each.key}. Expected 1–26."
+    }
+  }
+}
+
+# ---- switch-02 ports (non-PoE) --------------------------------------------
+
+resource "unifi_device_port" "switch_02" {
+  for_each        = local.switch_02_ports
+  device_mac      = module.globals.macs["switch-02"]
+  index           = tonumber(each.key)
+  name            = each.value.name
+  port_profile_id = local.port_profile_id[each.value.profile]
+  # UniFi blocks all clients when port security has no allowed MACs.
+  port_security      = each.value.profile == "Disabled" ? { enabled = true } : null
+  tagged_vlan_mgmt   = each.value.profile == "Disabled" ? "block_all" : null
+  setting_preference = "auto"
+
+  lifecycle {
+    precondition {
+      condition     = contains(keys(local.port_profile_id), each.value.profile)
+      error_message = "Unknown or unavailable UniFi profile on switch-02 port ${each.key}: ${each.value.profile}."
+    }
+    precondition {
+      condition     = contains([for i in range(1, 19) : tostring(i)], each.key)
+      error_message = "Invalid switch-02 port ${each.key}. Expected 1–18."
+    }
+  }
 }

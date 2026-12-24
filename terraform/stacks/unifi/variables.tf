@@ -1,3 +1,25 @@
+variable "synology_link" {
+  description = "Synology on switch-01 ports 15 and 16. Keep lacp for DSM Bond 1. Use prepare or single only for a coordinated migration."
+  type        = string
+  default     = "lacp"
+
+  validation {
+    condition     = contains(["single", "prepare", "lacp"], var.synology_link)
+    error_message = "synology_link must be single, prepare or lacp."
+  }
+}
+
+variable "port_map" {
+  description = "Source for switch assignments. Use prepare and cutover only during the two-switch move (see README)."
+  type        = string
+  default     = "netbox"
+
+  validation {
+    condition     = contains(["netbox", "prepare", "cutover"], var.port_map)
+    error_message = "port_map must be netbox, prepare or cutover."
+  }
+}
+
 variable "networks_enabled" {
   description = "Tagged networks (module.globals.networks keys) to create. Keep in step with stacks/opnsense networks_enabled"
   type        = list(string)

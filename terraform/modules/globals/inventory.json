@@ -45,18 +45,40 @@
   },
   "switch_ports": {
     "switch-01": {
-      "1": {"name": "opnsense", "profile": "Trunk: gateway"},
+      "1": {"name": "front-door-camera", "profile": "Access: cameras"},
       "2": {"name": "driveway-camera", "profile": "Access: cameras"},
-      "4": {"name": "pve-01", "profile": "Trunk: proxmox"},
-      "5": {"name": "printer", "profile": "Access: local"},
-      "6": {"name": "lutron", "profile": "Access: iot"},
-      "7": {"name": "sensorpush", "profile": "Access: iot"},
-      "8": {"name": "homeassist", "profile": "Access: iot"},
-      "14": {"name": "front-door-camera", "profile": "Access: cameras"},
-      "16": {"name": "back-porch-camera", "profile": "Access: cameras"},
-      "20": {"name": "ap-01", "profile": "Trunk: AP"},
-      "21": {"name": "back-deck-camera", "profile": "Access: cameras"},
-      "22": {"name": "garage-camera", "profile": "Access: cameras"}
+      "3": {"name": "garage-camera", "profile": "Access: cameras"},
+      "4": {"name": "back-deck-camera", "profile": "Access: cameras"},
+      "5": {"name": "back-porch-camera", "profile": "Access: cameras"},
+      "6": {"name": "rear-doorbell-camera", "profile": "Access: cameras"},
+      "7": {"name": "camera-07", "profile": "Access: cameras"},
+      "8": {"name": "camera-08", "profile": "Access: cameras"},
+      "9": {"name": "camera-09", "profile": "Access: cameras"},
+      "10": {"name": "camera-10", "profile": "Access: cameras"},
+      "13": {"name": "pve-02", "profile": "Trunk: proxmox"},
+      "14": {"name": "spare-server", "profile": "Disabled"},
+      "15": {"name": "synology", "profile": "Access: management"},
+      "16": {"name": "synology", "profile": "Access: management"},
+      "17": {"name": "ap-01", "profile": "Trunk: AP"},
+      "18": {"name": "ap-02", "profile": "Trunk: AP"},
+      "19": {"name": "ap-03", "profile": "Trunk: AP"},
+      "20": {"name": "reserved-ap", "profile": "Disabled"},
+      "21": {"name": "opnsense", "profile": "Trunk: gateway"},
+      "22": {"name": "reserved-ids", "profile": "Disabled"},
+      "23": {"name": "pve-01", "profile": "Access: management"},
+      "25": {"name": "pve-01", "profile": "Trunk: proxmox"},
+      "26": {"name": "switch-02", "profile": "Trunk: switch"}
+    },
+    "switch-02": {
+      "1": {"name": "homeassist", "profile": "Access: iot"},
+      "2": {"name": "lutron", "profile": "Access: iot"},
+      "3": {"name": "sensorpush", "profile": "Access: iot"},
+      "4": {"name": "abode-hub", "profile": "Access: iot"},
+      "9": {"name": "printer", "profile": "Access: local"},
+      "13": {"name": "work-dock", "profile": "Access: trusted"},
+      "14": {"name": "personal-dock", "profile": "Access: trusted"},
+      "17": {"name": "pve-01", "profile": "Trunk: proxmox"},
+      "18": {"name": "switch-01", "profile": "Trunk: switch"}
     }
   }
 }

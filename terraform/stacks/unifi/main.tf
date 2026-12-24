@@ -33,24 +33,28 @@ locals {
 }
 
 # ---- Port profiles -------------------------------------------------------
-# Assigned to switch-01 ports in devices.tf.
+# Assigned to both switches in devices.tf.
 
 locals {
-  trunks = {
+  trunks = merge({
     # OPNsense LAN port: every VLAN.
     "Trunk: gateway" = ["trusted", "servers", "proxy", "iot", "local", "cameras", "guest", "exitnode"]
-    # pve-01 and pve-02 (vmbr0 VLAN-aware): host on Management, guests tagged.
+    # Native Management with guest VLANs available to VLAN-aware bridges.
     "Trunk: proxmox" = ["servers", "proxy", "iot", "exitnode"]
     # U7 APs: one VLAN per SSID.
     "Trunk: AP" = ["trusted", "iot", "guest", "cameras"]
-  }
-  access = {
+    }, contains(local.assigned_profiles, "Trunk: switch") ? {
+    "Trunk: switch" = keys(local.tagged)
+  } : {})
+  access = merge({
     "Access: trusted" = "trusted" # the 4 wired docks
     "Access: servers" = "servers" # Synology
     "Access: iot"     = "iot"     # HA Yellow, hubs
     "Access: local"   = "local"   # printer: LAN only, no internet
     "Access: cameras" = "cameras" # PoE cameras and doorbells
-  }
+    }, contains(local.assigned_profiles, "Access: management") ? {
+    "Access: management" = "mgmt"
+  } : {})
 }
 
 locals {
