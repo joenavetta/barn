@@ -27,10 +27,13 @@ data "onepassword_item" "proxmox" {
 }
 
 provider "proxmox" {
-  endpoint  = module.globals.proxmox_nodes["pve-02"].endpoint
+  endpoint  = module.globals.proxmox_nodes[local.node].endpoint
   api_token = data.onepassword_item.proxmox.credential
+  insecure  = false
 
+  # Cloud-init snippets are uploaded over SSH using the administrator’s agent.
   ssh {
-    agent = true
+    agent    = true
+    username = "root"
   }
 }

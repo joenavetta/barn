@@ -4,7 +4,9 @@
   Reusable modules are in `modules/`. The list of planned stacks is in
   [stacks/stacks.md](stacks/stacks.md).
 - Every stack loads `modules/globals` for shared settings and reads secrets
-  from the 1Password `barn` vault via the `onepassword` provider.
+  from the 1Password `barn` vault. The [certificate stacks](stacks/proxmox-acme.md)
+  take ephemeral inputs from the 1Password CLI. Other stacks use the
+  `onepassword` provider.
   The provider takes its credentials from the environment: the read-only
   service account token, or the desktop app (Touch ID) without one. Source
   `lib/shell/op-env.sh` from `~/.zshrc` to set them.

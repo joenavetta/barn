@@ -100,11 +100,13 @@ before the service that uses it is deployed.
 |---|---|
 | `cloudflare.api.barn-token-admin` | `barn-cf` uses this token with Account API Tokens Write permission to rotate Cloudflare account tokens. |
 | `cloudflare.api.caddy-acme` | Cloudflare token for Caddy to complete ACME DNS-01 challenges when issuing or renewing TLS certificates. |
+| `cloudflare.api.proxmox-acme` | Both standalone Proxmox hosts use this account-owned token for DNS-01. Zone Read and DNS Write are limited to `cowshed.cc`. After rotation follow the [certificate runbook](../terraform/stacks/proxmox-acme.md). |
 | `cloudflare.api.terraform-dns` | Cloudflare token for Terraform to manage DNS records for `cowshed.cc`. |
 | `netbox.api.barn` | NetBox token for `barn-netbox` to load data and export the inventory used by Terraform. |
 | `opnsense.api.terraform` | Terraform uses this administrative API key and secret to manage OPNsense firewall rules, DNS and DHCP reservations. |
 | `proton.smtp.proxmox` | Proxmox uses this Proton SMTP token to send notification emails through `smtp.protonmail.ch` on port 587. |
 | `proxmox.pve-01.api.terraform` | Terraform uses the Proxmox API at `https://pve-01.home.cowshed.cc:8006/` with the `TerraformProv` role on `/` and privilege separation off. The credential field holds the full token ID and secret joined by an equals sign. |
+| `proxmox.pve-02.api.terraform` | Terraform uses the Proxmox API at `https://pve-02.home.cowshed.cc:8006/` with the `TerraformProv` role on `/` and privilege separation off. The credential field holds the full token ID and secret joined by an equals sign. |
 | `unifi.api.terraform` | Terraform uses this administrative UniFi Network API key to manage networks, wireless settings and switch ports. |
 
 ### Wi-Fi passphrases
@@ -119,9 +121,8 @@ before the service that uses it is deployed.
 ### Planned Terraform credentials
 
 The [Terraform globals](../terraform/modules/globals/outputs.tf) also name
-`proxmox.pve-02.api.terraform` for the second Proxmox node and
-`tailscale.oauth.terraform` for a Tailscale OAuth client. Neither was in the
-migrated inventory.
+`tailscale.oauth.terraform` for a Tailscale OAuth client. This item was
+absent from the migrated inventory.
 
 ## Find and maintain items
 
