@@ -8,18 +8,14 @@ terraform init -backend-config=../../backend.hcl
 terraform plan
 ```
 
-## TODO: real certificate
+## Management certificate
 
-pve-01 uses `insecure = true` in `providers.tf` for now because it still
-serves its self-signed cert. Next step: ACME via Terraform with the bpg
-resources `proxmox_virtual_environment_acme_account`, `_acme_dns_plugin` and
-`_acme_certificate`. Use Cloudflare DNS-01 with a DNS-edit token scoped to
-cowshed.cc, stored in 1Password (e.g. `cloudflare.api.proxmox-acme`). One ACME
-account covers both nodes, and Proxmox renews the cert on its own. Then remove
-`insecure`. pve-02 needs the same.
-
-Open decisions: the Let's Encrypt contact email and which Cloudflare token
-to use for ACME. The Cloudflare Terraform stack uses `cloudflare.api.terraform-dns`.
+The [dedicated certificate stack](../proxmox-acme.md) owns the ACME
+registration, DNS plugin and certificate separately for each standalone
+host. On a fresh installation, issue and verify the certificate before
+running this guest stack. Check that `https://pve-01.home.cowshed.cc:8006/`
+resolves to `10.42.1.21` and serves a trusted certificate for that name.
+See [#32](https://github.com/joenavetta/barn/issues/32) for guest provider verification.
 
 ## Prerequisites
 
