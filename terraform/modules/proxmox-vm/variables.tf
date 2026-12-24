@@ -13,7 +13,7 @@ variable "vm_id" {
 }
 
 variable "template_vm_id" {
-  description = "VMID of the cloud-init template to clone"
+  description = "VMID of the cloud-init template to clone. Only used at creation; later changes are ignored"
   type        = number
 }
 
@@ -93,6 +93,12 @@ variable "dns_domain" {
 
 variable "user_data_file_id" {
   description = "Cloud-init user-data snippet (e.g. local:snippets/x.yaml). When set, ssh_public_keys is ignored; put the keys in the user-data"
+  type        = string
+  default     = null
+}
+
+variable "vendor_data_file_id" {
+  description = "Cloud-init vendor-data snippet, applied alongside the generated or custom user-data (e.g. local:snippets/vendor-qemu-agent.yaml, which installs the guest agent). Changing it replaces the VM"
   type        = string
   default     = null
 }

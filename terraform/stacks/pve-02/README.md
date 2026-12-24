@@ -92,12 +92,17 @@ changes. No apply is needed to check access.
      python3 -c 'import json,sys; print([(b["iface"], b["active"], b.get("bridge_ports")) for b in json.load(sys.stdin)["data"]])'
    ```
 
-## First guest
+## Templates and first guest
 
-[Issue #37](https://github.com/joenavetta/barn/issues/37) covers templates
-and a guest boot test. For `modules/proxmox-vm`, pass
-`node = local.node`, `datastore = local.disk_datastore` and
-`bridge = "vmbr0"`. The module's default `local-zfs` is absent here. Use
-`local.snippet_datastore` for cloud-init files. The template builder also
-needs explicit `local-lvm vmbr0` arguments after the image URL. Confirm
-tagged VLANs separately under [#35](https://github.com/joenavetta/barn/issues/35).
+Run `barn-pve-templates pve-02` to prepare the
+[pinned Debian templates](../../../config/proxmox/README.md), then check them
+with the [template test](../template-test/README.md).
+
+For `modules/proxmox-vm` and `modules/proxmox-lxc`, pass `node = local.node`,
+`datastore = local.disk_datastore` and `bridge = "vmbr0"`. The modules' default
+`local-zfs` is absent here. Take the template from
+`module.globals.proxmox_templates`: `vm_id` for a VM, `lxc_file_id` for a
+container. Pass `vendor_data_file_id` to a VM without its own user-data so it
+gets the guest agent. Use `local.snippet_datastore` for cloud-init files.
+Confirm tagged VLANs separately under
+[#35](https://github.com/joenavetta/barn/issues/35).

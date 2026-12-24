@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# barn-pve-templates: prepare the pinned Debian VM and LXC templates on a node.
+# Usage: barn-pve-templates <node> [--check]
+#   --check  report what is present or missing; change nothing
+#
+# Runs from the admin machine over one SSH connection as root. The versions,
+# checksums, VM ID and storage come from config/proxmox/templates.json.
+# Safe to rerun: it creates what is missing and stops with an error, rather
+# than replacing anything, when an existing guest or file doesn't match.
+set -euo pipefail
+
+usage() { sed -n '2,4s/^# \{0,1\}//p' "$0"; }
+
+src=${BASH_SOURCE[0]}
+while [[ -L $src ]]; do
+  dir=$(cd -P "$(dirname "$src")" && pwd)
+  src=$(readlink "$src")
+  [[ $src == /* ]] || src=$dir/$src
+done
+BARN_ROOT=$(cd -P "$(dirname "$src")/.." && pwd)
+
+# shellcheck source-path=SCRIPTDIR source=../lib/shell/barn-env.sh
+. "$BARN_ROOT/lib/shell/barn-env.sh"
+barn_load_env "$BARN_ROOT/config/barn.env"
+
+node='' mode=apply
+for arg in "$@"; do
+  case $arg in
+    -h | --help) usage; exit 0 ;;
+    --check) mode=check ;;
+    -*) usage >&2; exit 2 ;;
+    *) [[ -z $node ]] || { usage >&2; exit 2; }; node=$arg ;;
+  esac
+done
+[[ -n $node ]] || { usage >&2; exit 2; }
+
+command -v jq >/dev/null || { echo "error: jq not found (brew install jq)" >&2; exit 1; }
+pins=$BARN_ROOT/config/proxmox/templates.json
+pin() {
+  jq -er --arg node "$node" "$1" "$pins" ||
+    { echo "error: $1 is missing from $pins (node '$node')" >&2; return 1; }
+}
+
+# shellcheck disable=SC2016  # $node is a jq variable, set by pin
+storage=$(pin '.nodes[$node].disk_datastore')
+vm_id=$(pin .vm.vm_id)
+vm_name=$(pin .vm.name)
+image_url=$(pin .vm.image_url)
+image_sha=$(pin .vm.image_sha512)
+lxc_file=$(pin .lxc.file)
+lxc_url=$(pin .lxc.url)
+lxc_sha=$(pin .lxc.sha512)
+
+# Runs on the node.
+remote=$(cat <<'REMOTE'
+set -euo pipefail
+mode=$1 node=$2 storage=$3 vm_id=$4 vm_name=$5 image_url=$6 image_sha=$7
+lxc_file=$8 lxc_url=$9 lxc_sha=${10}
+
+image=/var/lib/vz/import/$(basename "$image_url")
+lxc=/var/lib/vz/template/cache/$lxc_file
+snippet=/var/lib/vz/snippets/vendor-qemu-agent.yaml
+# Kept in the VM description, which PVE stores with ":" and "%" escaped.
+marker="image-sha512=$image_sha"
+missing=0 created=0 tmp=''
+
+die() { echo "error: $*" >&2; exit 1; }
+missing() { echo "missing  $*"; missing=1; }
+
+cleanup() {
+  rc=$?
+  trap - EXIT
+  [[ -z $tmp ]] || rm -f "$tmp"
+  # Only ever removes the VM this run created and did not finish.
+  if [[ $created == 1 ]]; then
+    echo "Build failed; removing unfinished VM $vm_id" >&2
+    qm destroy "$vm_id" >&2 || echo "error: remove VM $vm_id by hand" >&2
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+sha_ok() { echo "$2  $1" | sha512sum --check --status -; }
+
+# fetch <label> <path> <url> <sha512>: download once, and only keep a file
+# whose checksum matches. An existing file that differs is left alone.
+fetch() {
+  if [[ -e $2 ]]; then
+    sha_ok "$2" "$4" || die "$2 exists but its SHA-512 is not the pinned one; not replacing it"
+    echo "ok       $1 $2"
+  elif [[ $mode == check ]]; then
+    missing "$1 $2"
+  else
+    echo "download $1 $3"
+    mkdir -p "$(dirname "$2")"
+    tmp=$(mktemp "$2.XXXXXX")
+    wget --no-verbose -O "$tmp" "$3"
+    sha_ok "$tmp" "$4" || die "SHA-512 mismatch for $3"
+    chmod 0644 "$tmp"
+    mv -n "$tmp" "$2"
+    [[ ! -e $tmp ]] || die "$2 appeared during the download; rerun"
+    tmp=''
+  fi
+}
+
+[[ $(hostname -s) == "$node" ]] || die "connected to $(hostname -s), expected $node"
+exec 9>/run/lock/barn-pve-templates.lock
+flock -n 9 || die "another barn-pve-templates run is in progress on $node"
+pvesm status --content images | awk -v s="$storage" '$1 == s && $3 == "active" {f=1} END {exit !f}' ||
+  die "storage '$storage' is not active for VM disks on $node"
+
+# Terraform refers to snippets and LXC templates on `local`.
+content=$(pvesh get /storage/local --output-format json |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["content"])')
+want=$content
+for type in snippets vztmpl; do
+  [[ ,$want, == *,$type,* ]] || want=$want,$type
+done
+if [[ $want == "$content" ]]; then
+  echo "ok       local storage content types"
+elif [[ $mode == check ]]; then
+  missing "local storage content types: ${want#"$content",}"
+else
+  pvesm set local --content "$want"
+fi
+
+# Vendor data: install the guest agent on first boot. Older templates point at
+# this same file, so an edited copy is an error rather than overwritten.
+vendor_data='#cloud-config
+package_update: true
+packages:
+  - qemu-guest-agent
+runcmd:
+  - systemctl enable --now qemu-guest-agent'
+if [[ -e $snippet ]]; then
+  [[ $(cat "$snippet") == "$vendor_data" ]] || die "$snippet differs from this script; not replacing it"
+  echo "ok       vendor data $snippet"
+elif [[ $mode == check ]]; then
+  missing "vendor data $snippet"
+else
+  mkdir -p "$(dirname "$snippet")"
+  printf '%s\n' "$vendor_data" > "$snippet"
+  echo "created  vendor data $snippet"
+fi
+
+fetch "LXC template" "$lxc" "$lxc_url" "$lxc_sha"
+
+conf=/etc/pve/qemu-server/$vm_id.conf
+if [[ -e /etc/pve/lxc/$vm_id.conf ]]; then
+  die "ID $vm_id is a container on $node; pick a free vm_id"
+elif [[ -e $conf ]]; then
+  if ! grep -qx "name: $vm_name" "$conf" || ! grep -qF "$marker" "$conf"; then
+    die "VM $vm_id exists but was not built from the pinned image; pick a new vm_id"
+  fi
+  grep -qx 'template: 1' "$conf" ||
+    die "VM $vm_id is an unfinished build; check it, remove it by hand and rerun"
+  echo "ok       VM template $vm_id ($vm_name)"
+elif [[ $mode == check ]]; then
+  missing "VM template $vm_id ($vm_name)"
+else
+  fetch "VM image" "$image" "$image_url" "$image_sha"
+  # qm create refuses an ID that is already taken.
+  qm create "$vm_id" --name "$vm_name" --memory 1024 --cores 1 \
+    --description "Built by barn-pve-templates. $marker" \
+    --net0 virtio,bridge=vmbr0 --scsihw virtio-scsi-single \
+    --ostype l26 --cpu host --agent enabled=1,fstrim_cloned_disks=1 \
+    --serial0 socket --vga serial0
+  created=1
+  qm set "$vm_id" --scsi0 "$storage:0,import-from=$image,discard=on,iothread=1"
+  qm set "$vm_id" --ide2 "$storage:cloudinit" --boot order=scsi0
+  qm set "$vm_id" --cicustom vendor=local:snippets/vendor-qemu-agent.yaml
+  qm template "$vm_id"
+  created=0
+  echo "created  VM template $vm_id ($vm_name)"
+fi
+
+if [[ $missing == 1 ]]; then
+  echo "Run barn-pve-templates $node to create what is missing."
+  exit 1
+fi
+echo "Templates ready on $node."
+REMOTE
+)
+
+# ssh joins its arguments into one remote command line, so quote each one.
+# The script travels as an argument, which leaves stdin free of it: a command
+# on the node that reads stdin can't swallow the rest of the script.
+cmd=$(printf '%q ' bash -c "$remote" barn-pve-templates "$mode" "$node" "$storage" \
+  "$vm_id" "$vm_name" "$image_url" "$image_sha" "$lxc_file" "$lxc_url" "$lxc_sha")
+exec ssh -o StrictHostKeyChecking=yes "root@$node.$BARN_HOME_DOMAIN" "$cmd" </dev/null

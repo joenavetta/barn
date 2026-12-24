@@ -19,11 +19,16 @@ See [#32](https://github.com/joenavetta/barn/issues/32) for guest provider verif
 
 ## Prerequisites
 
-- The Debian 13 cloud-init template (VMID 9000 by default) built with
-  `bin/barn-pve-cloud-template` on pve-01. A reinstalled node has no template,
-  so rebuild it: copy `bin/barn-pve-cloud-template` to the node and run
-  `barn-pve-cloud-template 9000 debian-13 https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-amd64.qcow2`.
-- The `local` datastore allows the `snippets` content type. The template script
+- A Debian 13 cloud-init template. `unifi` and `netbox` were cloned from VMID
+  9000, still the default of `debian_template_vm_id`. That template predates
+  the [pinned templates](../../../config/proxmox/README.md) and only matters
+  if a VM is rebuilt. A reinstalled node won't have it: run
+  `barn-pve-templates pve-01` and set `debian_template_vm_id` to the `vm_id` in
+  `config/proxmox/templates.json`. New guests should use
+  `module.globals.proxmox_templates`.
+- Changing the template never replaces an existing VM, because
+  `modules/proxmox-vm` ignores changes to `clone`.
+- The `local` datastore allows the `snippets` content type. `barn-pve-templates`
   enables it; otherwise run
   `pvesm set local --content iso,vztmpl,backup,import,snippets`. Snippets upload
   over SSH as `root` through your SSH agent.

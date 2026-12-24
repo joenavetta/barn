@@ -1,5 +1,5 @@
 variable "debian_template_vm_id" {
-  description = "VMID of the Debian 13 cloud-init template on pve-01 (bin/barn-pve-cloud-template)"
+  description = "VMID of the Debian 13 cloud-init template that new VMs on pve-01 are cloned from. Existing VMs ignore changes"
   type        = number
   default     = 9000
 }

@@ -20,7 +20,7 @@ export PATH="$HOME/src/github.com/joenavetta/barn/bin:$PATH"   # e.g. in ~/.zshr
 | `barn-op list-items [--system S] [--access A] [--category C] [--target T] [--json]` | Filter by title, category or target tag. Shows metadata only. |
 | `barn-op proxmox-token <node>` | Create the Terraform user, role, and token on a Proxmox node over SSH and store it as `proxmox.<node>.api.terraform`. |
 | `barn-op completion {zsh,bash}` | Print a shell completion script (see below). |
-| `barn-pve-cloud-template` | Build a cloud-init VM template. Plain bash; copy it to the Proxmox node and run it there. |
+| `barn-pve-templates <node> [--check]` | Prepare the pinned Debian VM and LXC templates on a Proxmox node over SSH. Safe to rerun; never replaces a guest or template. `--check` only reports. Plain bash, needs `jq`. See [config/proxmox/README.md](../config/proxmox/README.md). |
 
 ## 1Password item names
 
