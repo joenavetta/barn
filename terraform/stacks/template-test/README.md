@@ -39,13 +39,13 @@ Expect exactly four resources to be destroyed. The templates stay.
 
 ## Tagged VLANs
 
-For [#35](https://github.com/joenavetta/barn/issues/35), set the VLAN and, if
-needed, the bridge. On pve-01, `vmbr0` runs over `nic0` to switch-01 port 23,
-which carries untagged Management only. A tagged test there needs a bridge on
-the trunk instead.
+For [#35](https://github.com/joenavetta/barn/issues/35), set the VLAN and the
+bridge for each node. On pve-01 use `vmbr1`, because `vmbr0` carries untagged
+Management only. `vmbr1` must allow the VLAN first; see
+[Host network](../pve-01/README.md#host-network).
 
 ```bash
-terraform apply -var vlan_id=30 -var 'bridges={"pve-01"="<trunk bridge>","pve-02"="vmbr0"}'
+terraform apply -var vlan_id=30 -var 'bridges={"pve-01"="vmbr1","pve-02"="vmbr0"}'
 ```
 
 Destroy with the same variables.

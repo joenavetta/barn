@@ -35,6 +35,57 @@ See [#32](https://github.com/joenavetta/barn/issues/32) for guest provider verif
 - `module.globals.ssh_public_keys` holds your admin key, or the VM has no SSH
   login.
 
+## Host network
+
+Use `vmbr0` for guests on Management and `vmbr1` with a VLAN tag for guests on
+any other network.
+
+| Bridge | Host ports | Traffic |
+|--------|------------|---------|
+| `vmbr0` | `nic0` (i226-LM) | Untagged Management only. Holds the host address, 10.42.1.21 |
+| `vmbr1` | `bond0`: `nic2` (X710-0, primary) and `nic3` (X710-1, no link yet) | Tagged guest VLANs. VLAN-aware, no host address, allows only VLAN 40 so far |
+
+`bond0` is active-backup. The [UniFi port map](../unifi/README.md#two-switch-move)
+lists the switch port for each link. `vmbr0` is on an access port, so a tagged
+guest there gets no network.
+
+In Terraform, set both inputs on the guest module. They default to `vmbr0` and
+untagged.
+
+```hcl
+bridge  = "vmbr1"
+vlan_id = module.globals.networks.iot.vlan
+```
+
+The bridges and bond are configured by hand in `/etc/network/interfaces`, not
+by Terraform, so a reinstalled node needs them set up again:
+
+```text
+auto bond0
+iface bond0 inet manual
+	bond-slaves nic2 nic3
+	bond-mode active-backup
+	bond-miimon 100
+	bond-primary nic2
+
+auto vmbr1
+iface vmbr1 inet manual
+	bridge-ports bond0
+	bridge-stp off
+	bridge-vlan-aware yes
+	bridge-vids 40
+```
+
+To allow another VLAN, enable it on OPNsense and the switch first
+([#35](https://github.com/joenavetta/barn/issues/35)). Then add its ID to
+`bridge-vids` (space separated), run `ifreload -a` as root, and check that
+`bridge vlan show dev bond0` lists it. Have
+AMT or a local console ready,
+because a mistake in this file can cut off the host.
+
+Management, `unifi` and `netbox` depend on `nic0` alone. Redundancy for them is
+tracked in [#56](https://github.com/joenavetta/barn/issues/56).
+
 ## unifi: UniFi OS Server
 
 VM at 10.42.1.5 in Management, `unifi.home.cowshed.cc`. Cloud-init installs
