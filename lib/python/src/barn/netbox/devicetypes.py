@@ -1,7 +1,8 @@
 """Device types from YAML in the community devicetype-library format.
 
-config/netbox/device-types/custom/ holds barn's model definitions, including
-hardware bays. Patch panels use the NetBox 4.5+ `port-mappings` list
+config/netbox/device-types/library/ holds unchanged copies from the community
+library. custom/ holds corrected copies and models the library doesn't have.
+Patch panels use the NetBox 4.5+ `port-mappings` list
 (front_port, front_port_position, rear_port, rear_port_position).
 
 Only missing objects are created: an existing device type or component
@@ -20,6 +21,7 @@ TYPE_FIELDS = ("part_number", "u_height", "is_full_depth", "airflow", "weight", 
 COMPONENT_FIELDS = (
     "label", "type", "description", "mgmt_only", "poe_mode", "poe_type",
     "positions", "color", "maximum_draw", "allocated_draw",
+    "position",  # module bays only
 )
 
 # YAML key -> NetBox endpoint name, in creation order (rear before front, so

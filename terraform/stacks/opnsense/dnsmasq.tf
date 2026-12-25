@@ -20,12 +20,12 @@ locals {
   dnsmasq_dns_only = ["synology", "pve-01-amt", "pve-02-amt", "netbox"] # static in DSM / MEBx / cloud-init
 
   dnsmasq_hosts = merge(
-    # Reserve only once the MAC is known (module.globals.macs).
+    # Reserve only once the MAC is known (local.macs).
     {
       for h in local.dnsmasq_managed : h => {
         ip   = local.hosts[h]
-        macs = [module.globals.macs[h]]
-      } if module.globals.macs[h] != ""
+        macs = [local.macs[h]]
+      } if local.macs[h] != ""
     },
     { for h in local.dnsmasq_dns_only : h => { ip = local.hosts[h], macs = [] } },
     # OPNsense itself, always on its Management address. Unbound must not

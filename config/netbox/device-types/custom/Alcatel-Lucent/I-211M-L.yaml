@@ -1,0 +1,21 @@
+---
+manufacturer: Alcatel-Lucent
+model: I-211M-L
+slug: alcatel-lucent-i-211m-l
+part_number: 3FE52343AFAD
+u_height: 0
+is_full_depth: false
+airflow: passive
+comments: Verizon Fios Indoor GPON Optical Network Terminal (ONT)
+power-ports:
+  - name: DC Input
+    type: dc-terminal
+    maximum_draw: 15
+    allocated_draw: 7
+interfaces:
+  - name: PON
+    type: gpon
+    description: SC/APC Fiber Optic Input
+  - name: GE1
+    type: 1000base-t
+    description: Gigabit Ethernet LAN/WAN Output

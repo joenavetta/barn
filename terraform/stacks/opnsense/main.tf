@@ -2,9 +2,17 @@
 # Rules are in firewall.tf, DHCP reservations in dnsmasq.tf.
 
 locals {
-  net   = module.globals.networks
-  hosts = module.globals.hosts
-  apps  = module.globals.proxied_apps
+  net  = module.globals.networks
+  apps = module.globals.proxied_apps
+
+  # Reserved clients kept here because they aren't devices in NetBox.
+  # These win over a NetBox address with the same name.
+  extra_clients = {
+    # Private Wi-Fi Address must stay Fixed (or Off) for cowshed.
+    joe-iphone = { ip = "10.42.20.11", mac = "62:90:01:09:d7:5c" }
+  }
+  hosts = merge(module.globals.hosts, { for name, c in local.extra_clients : name => c.ip })
+  macs  = merge(module.globals.macs, { for name, c in local.extra_clients : name => c.mac })
 
   tagged = { for k, n in local.net : k => n if !n.native && contains(var.networks_enabled, k) }
 }

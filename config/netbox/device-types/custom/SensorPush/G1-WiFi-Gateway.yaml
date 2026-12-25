@@ -1,0 +1,17 @@
+---
+manufacturer: SensorPush
+model: G1 WiFi Gateway
+slug: sensorpush-g1-wifi-gateway
+part_number: G1.0
+u_height: 0
+is_full_depth: false
+airflow: passive
+comments: '[SensorPush G1 WiFi Gateway](https://www.sensorpush.com/products/p/g1-gateway)'
+power-ports:
+  - name: DC IN
+    type: dc-terminal
+    maximum_draw: 10
+    description: 5 V DC, 2 A
+interfaces:
+  - name: eth0
+    type: other

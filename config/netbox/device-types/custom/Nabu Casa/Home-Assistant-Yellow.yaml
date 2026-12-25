@@ -1,0 +1,27 @@
+---
+manufacturer: Nabu Casa
+model: Home Assistant Yellow
+slug: nabu-casa-home-assistant-yellow
+part_number: YELLOW-KIT-STD
+u_height: 1
+is_full_depth: false
+airflow: passive
+comments: '[Website](https://www.home-assistant.io/yellow/)'
+power-ports:
+  - name: DC Barrel Jack
+    type: dc-terminal
+    maximum_draw: 24
+    allocated_draw: 9
+    description: DC barrel connector, 5.5 mm * 2.1 mm 12 V DC, 2 A
+interfaces:
+  - name: Gigabit Ethernet
+    type: 1000base-t
+    enabled: true
+    mgmt_only: false
+module-bays:
+  - name: Compute Module
+    position: CM4
+    description: Raspberry Pi Compute Module 4 socket
+  - name: M.2
+    position: M.2
+    description: M-key NVMe SSD slot, 2230 to 2280, PCIe x1

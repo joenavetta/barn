@@ -49,18 +49,25 @@ PORT_PROFILES = [
 ]
 
 # Roles the spreadsheet doesn't have, for devices only inventory.json knows.
-EXTRA_ROLES = {"Phone": "8bc34a", "Media player": "00897b", "Virtual machine": "00bcd4"}
+EXTRA_ROLES = {"Media player": "00897b", "Virtual machine": "00bcd4"}
 
 # Which interface a host's address sits on, where it isn't the device's only
 # port. AMT shares the host's NIC (and MAC).
 IP_INTERFACE = {
     "opnsense": ("opnsense", "igc0"),
-    "pve-01": ("pve-01", "i226-LM"),
-    "pve-01-amt": ("pve-01", "i226-LM"),
-    "pve-02": ("pve-02", "eno1"),
-    "pve-02-amt": ("pve-02", "eno1"),
+    "pve-01": ("pve-01", "ethernet-2/1"),
+    "pve-01-amt": ("pve-01", "ethernet-2/1"),
+    "pve-02": ("pve-02", "LAN"),
+    "pve-02-amt": ("pve-02", "LAN"),
     "synology": ("synology", "LAN 1"),
-    "joe-mac": ("joe-mac", "wlan0"),  # its reservation is the Wi-Fi MAC, not the dock
+    "printer": ("printer", "eth0"),  # its Wi-Fi is off
+    # These reservations are for the Wi-Fi MAC.
+    "joe-mac": ("joe-mac", "wireless"),
+    "appletv": ("appletv", "wireless"),
+    "basement-workshop-camera": ("basement-workshop-camera", "wlan0"),
+    "screened-porch-camera": ("screened-porch-camera", "wlan0"),
+    "basement-utility-camera": ("basement-utility-camera", "wlan0"),
+    "water-main-camera": ("water-main-camera", "wlan0"),
     "switch-01": ("switch-01", "mgmt"),
     "switch-02": ("switch-02", "mgmt"),
 }
@@ -70,16 +77,15 @@ EXTRA_INTERFACES = {
     ("switch-02", "mgmt"): "virtual",
 }
 
-# Minimal records preserve existing reservations until the wireless inventory.
+# Wi-Fi devices the spreadsheet doesn't have: role and device type slug.
 # Never infer a hardware model from a hostname suffix.
 RESERVATION_CLIENTS = {
-    "joe-mac": ("Workstation", "apple-mac-model-pending"),
-    "joe-iphone": ("Phone", "apple-iphone-model-pending"),
-    "appletv": ("Media player", "apple-apple-tv-model-pending"),
-    "basement-workshop-camera": ("Camera", "reolink-wi-fi-camera-model-pending"),
-    "screened-porch-camera": ("Camera", "reolink-wi-fi-camera-model-pending"),
-    "basement-utility-camera": ("Camera", "reolink-wi-fi-camera-model-pending"),
-    "water-main-camera": ("Camera", "reolink-wi-fi-camera-model-pending"),
+    "joe-mac": ("Workstation", "apple-macbook-pro-14-inch-2023"),
+    "appletv": ("Media player", "apple-appletv141"),
+    "basement-workshop-camera": ("Camera", "reolink-e1-pro"),
+    "screened-porch-camera": ("Camera", "reolink-e1-pro"),
+    "basement-utility-camera": ("Camera", "reolink-e1-pro"),
+    "water-main-camera": ("Camera", "reolink-e1-pro"),
 }
 
 
@@ -386,7 +392,7 @@ class Loader:
 STEPS = {
     "device-types": (None, False, "manufacturers, device types and port templates from config/netbox/device-types/"),
     "sites": (Loader.organisation, True, "site Home, locations, roles and rack-01 (spreadsheet)"),
-    "devices": (Loader.devices, True, "devices from the Devices sheet, plus known reservation-only clients"),
+    "devices": (Loader.devices, True, "devices from the Devices sheet, plus the known Wi-Fi devices"),
     "cables": (Loader.cables, True, "the Cables sheet, then a direct cable per Port Plan row on a switch port"),
     "port-profiles": (Loader.port_profiles, True, "the UniFi port profile field and each switch port's value"),
     "vms": (Loader.vms, False, "cluster pve and the VMs in inventory.json"),
