@@ -57,12 +57,11 @@ MAC on `switch-02` drives its Terraform-managed Dnsmasq reservation at
 
 NetBox records 16 permanent inter-panel runs, five panel jumpers and
 the three runs to the office plate. Office jack 3 serves the printer.
-Jacks 1 and 2 are assigned to `work-dock` (CalDigit TS5) and `personal-dock`
-(CalDigit TS3 Plus). The dock links were down at handoff, so only their fixed
-runs are recorded.
+Jacks 1 and 2 serve `work-dock` (CalDigit TS5) and `personal-dock`
+(CalDigit TS3 Plus), on 02/13 and 02/14.
 The five installed cameras and three APs trace through their panels.
 
-The 32 profiled interfaces include 20 connected switch ports and 12
+The 32 profiled interfaces include 22 connected switch ports and 10
 reservations or disabled ports named by description. Abode on 02/4
 and the backup X710 on 02/17 had no link. Confirm a connection before
 recording it, then check the exported name against the intended label.
