@@ -1,0 +1,17 @@
+---
+manufacturer: Lutron
+model: L-BDG2
+slug: lutron-l-bdg2
+part_number: L-BDG2
+u_height: 0
+is_full_depth: false
+airflow: passive
+comments: '[Caseta Smart Bridge](https://support.lutron.com/us/en/product/casetawireless/component/bridge/l-bdg2)'
+power-ports:
+  - name: DC IN
+    type: dc-terminal
+    maximum_draw: 2
+    description: 5 V DC, 300 mA
+interfaces:
+  - name: eth0
+    type: other

@@ -1,0 +1,19 @@
+---
+manufacturer: Apple
+model: AppleTV14,1
+slug: apple-appletv141
+part_number: A2843
+u_height: 0
+is_full_depth: false
+airflow: passive
+weight: 214
+weight_unit: g
+comments: '[Apple TV 4K (3rd generation) Wi-Fi + Ethernet | hardware specs](https://support.apple.com/en-us/111839)'
+power-ports:
+  - name: Power
+    type: iec-60320-c8
+interfaces:
+  - name: eth
+    type: 1000base-t
+  - name: wireless
+    type: ieee802.11ax

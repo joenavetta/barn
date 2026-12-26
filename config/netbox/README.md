@@ -73,7 +73,7 @@ configures LACP membership.
 
 ### UPS monitoring
 
-`ups-01` is an [Eaton Tripp Lite SMART1500LCD](device-types/custom/eaton-tripp-lite-smart1500lcd.yaml)
+`ups-01` is an [Eaton Tripp Lite SMART1500LCD](device-types/library/Eaton/Tripp-Lite-SMART1500LCD.yaml)
 in inventory. The planned USB cable runs directly from its USB-B port to
 `USB (NUT)` on `pve-01`. This is a logical name for the host's USB-A port.
 Record the actual socket when connecting the cable, then mark the cable
@@ -87,9 +87,19 @@ enabling automatic shutdown.
 
 ### Device types
 
-The [model catalog](device-types/custom/) includes a generic three-port office plate and four
-temporary types marked `(model pending)`. Only the seven deferred clients
-use temporary types.
+The model catalog uses the names and layout of the
+[community device type library](https://github.com/netbox-community/devicetype-library),
+one folder per manufacturer:
+
+- [`device-types/library/`](device-types/library/) holds unchanged copies, from
+  library commit `ef53f1eb0`.
+- [`device-types/custom/`](device-types/custom/) holds library entries with a
+  correction, and models the library doesn't have.
+
+**Load this catalog only into an empty NetBox.** It was written for the planned
+rebuild and renames types and ports. The NetBox running before the rebuild
+shares some of its slugs, so loading it there would add a second set of ports
+to those types.
 
 Use the manufacturer and hardware model from the device label or management
 interface. Keep serial numbers, installed components and cables on devices.
@@ -97,15 +107,15 @@ The Dell template has one built-in Ethernet port. The USB adapter on
 `pve-02` owns `mirror0`.
 
 Use `barn-netbox load device-types` to add missing types and component
-templates. This step does not read the workbook. It supports module bays,
-power inputs and panel port mappings. It does not install modules or
+templates. This step does not read the workbook. It supports module bays
+and their positions, power inputs and panel port mappings. It does not upload
+the library's images, install modules or
 retrofit existing devices when their type changes.
 
 When a model is confirmed, add its YAML, load the type, and reassign the
 existing device in NetBox. Check its interfaces, modules, cables, addresses
-and `barn-netbox export --check`. Update any reservation-only mapping in
-`lib/python/src/barn/netbox/load.py`. Remove a temporary definition from
-both NetBox and the catalog only after the last device has moved off it.
+and `barn-netbox export --check`. If the interface that holds its address is
+renamed, update `IP_INTERFACE` in `lib/python/src/barn/netbox/load.py`.
 
 ### Wired camera names
 
@@ -137,12 +147,11 @@ barn-netbox export --check
 
 `load` creates, in order:
 
-1. `device-types` loads the model catalog described above. Some definitions
-   adapt the [community device type library](https://github.com/netbox-community/devicetype-library).
-   Patch panels use the NetBox 4.5+ `port-mappings` format.
+1. `device-types` loads the model catalog described above. Patch
+   panels use the NetBox 4.5+ `port-mappings` format.
 2. `sites`: site `Home`, the locations and roles from the spreadsheet, and rack
    `rack-01` in Basement.
-3. `devices` reads the Devices sheet and adds missing reservation-only clients
+3. `devices` reads the Devices sheet and adds missing Wi-Fi devices
    from `RESERVATION_CLIENTS` when they have a MAC in `inventory.json`.
    The spreadsheet must use the exact manufacturer and model from the catalog.
 4. `cables`: the Cables sheet, then a direct cable for every Port Plan row that
@@ -166,9 +175,10 @@ the sites, devices, cables and port-profiles steps read the spreadsheet.
 It matches by name and updates fields that differ. The device-type step
 only creates missing types and port templates.
 
-The MS-03 uses hardware labels in NetBox. Proxmox reports `nic0` through
-`nic3` for `i226-LM`, `rtl8127`, `x710-0` and `x710-1`, respectively.
-The loader maps both the host and its AMT address to `i226-LM`. Verify the
+Proxmox reports the MS-03's ports as `nic0` through `nic3`. In the catalog they
+are `ethernet-2/1` (i226-LM), `ethernet-2/2` (RTL8127), `sfpp-1/1` and
+`sfpp-1/2` (X710), respectively.
+The loader maps both the host and its AMT address to `ethernet-2/1`. Verify the
 physical SFP+ port order before labeling the cables.
 
 ## Adding a port profile

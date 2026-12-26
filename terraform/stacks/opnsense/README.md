@@ -76,9 +76,10 @@ when they come up.
    allow rule.
 
 `admin_devices` lists the Trusted devices that may reach Management, Servers
-and Cameras, by their key in the globals `hosts` map (`joe-mac` and `joe-iphone`). Each
-needs a reservation: put its Wi-Fi MAC in globals `macs`, with Private Wi-Fi
-Address set to Off (or Fixed) for cowshed so the MAC doesn't change.
+and Cameras, by host name (`joe-mac` and `joe-iphone`). Each needs a reservation. `joe-mac`
+gets its address and Wi-Fi MAC from NetBox. `joe-iphone` isn't in NetBox, so its
+address and MAC are in `extra_clients` in `main.tf`. Set Private Wi-Fi
+Address to Off (or Fixed) for cowshed so the MAC doesn't change.
 
 ## mDNS repeater (Trusted <-> IoT)
 

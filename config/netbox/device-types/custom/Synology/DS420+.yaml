@@ -1,0 +1,38 @@
+---
+manufacturer: Synology
+model: DS420+
+slug: synology-ds420-plus
+part_number: DS420+
+u_height: 0
+comments: '[Synology DS420+ Specs](https://global.synologydownload.com/download/Document/Hardware/DataSheet/DiskStation/20-year/DS420+/enu/Synology_DS420_Plus_Data_Sheet_enu.pdf)'
+is_full_depth: false
+power-ports:
+  - name: PSU
+    type: dc-terminal
+interfaces:
+  - name: LAN 1
+    type: 1000base-t
+  - name: LAN 2
+    type: 1000base-t
+module-bays:
+  - name: DIMM
+    position: DIMM
+    description: DDR4 SO-DIMM expansion; SMBIOS ChannelA-DIMM0
+  - name: Drive 1
+    position: '1'
+    description: 3.5-inch or 2.5-inch SATA drive tray
+  - name: Drive 2
+    position: '2'
+    description: 3.5-inch or 2.5-inch SATA drive tray
+  - name: Drive 3
+    position: '3'
+    description: 3.5-inch or 2.5-inch SATA drive tray
+  - name: Drive 4
+    position: '4'
+    description: 3.5-inch or 2.5-inch SATA drive tray
+  - name: M.2 1
+    position: M.2 1
+    description: M.2 2280 NVMe SSD slot
+  - name: M.2 2
+    position: M.2 2
+    description: M.2 2280 NVMe SSD slot

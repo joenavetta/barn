@@ -1,0 +1,21 @@
+---
+manufacturer: Hikvision
+model: ECI-B14F2
+slug: hikvision-eci-b14f2
+part_number: ECI-B14F2
+u_height: 0
+is_full_depth: false
+airflow: passive
+weight: 280
+weight_unit: g
+comments: '[Hikvision ECI-B14F2 datasheet](https://www.hikvision.com/content/dam/hikvision/usa/data-sheet/ECI-B14FX-DataSheet.pdf)'
+interfaces:
+  - name: eth0
+    type: 100base-tx
+    poe_mode: pd
+    poe_type: type1-ieee802.3af
+power-ports:
+  - name: DC IN
+    type: dc-terminal
+    maximum_draw: 6
+    description: 12V DC
