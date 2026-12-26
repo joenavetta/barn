@@ -1,0 +1,21 @@
+---
+manufacturer: CalDigit
+model: TS3 Plus
+slug: caldigit-ts3-plus
+u_height: 0
+is_full_depth: false
+weight: 0.47
+weight_unit: kg
+comments: '[TS3 Plus | specs](https://www.caldigit.com/support/ts3-plus/)'
+power-ports:
+  - name: DC In
+    type: dc-terminal
+    maximum_draw: 180
+interfaces:
+  - name: Gigabit Ethernet
+    type: 1000base-t
+  - name: thunderbolt-host
+    type: other
+    description: To the computer, up to 87 W
+  - name: thunderbolt-1
+    type: other

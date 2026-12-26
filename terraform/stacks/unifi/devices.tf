@@ -8,9 +8,9 @@ locals {
   # The key is the device's name in NetBox and the address in Terraform; name
   # is what the UniFi console shows, after where the AP hangs.
   aps = {
-    ap-01 = { mac = "90:41:b2:02:5a:69", model = "U7 Lite", name = "Basement AP" }
-    ap-02 = { mac = "cc:35:d9:d6:dd:bc", model = "U7 Pro XG", name = "Family Room AP" }
-    ap-03 = { mac = "cc:35:d9:d8:2c:38", model = "U7 Pro XG", name = "Second Floor AP" }
+    basement-ap     = { mac = "90:41:b2:02:5a:69", model = "U7 Lite", name = "Basement AP" }
+    family-room-ap  = { mac = "cc:35:d9:d6:dd:bc", model = "U7 Pro XG", name = "Family Room AP" }
+    second-floor-ap = { mac = "cc:35:d9:d8:2c:38", model = "U7 Pro XG", name = "Second Floor AP" }
   }
 
   # Preserve the existing resource addresses on switch-01. The temporary
@@ -71,6 +71,22 @@ import {
   for_each = local.aps
   to       = unifi_device.ap[each.key]
   id       = each.value.mac
+}
+
+# Renamed after their locations in December 2026.
+moved {
+  from = unifi_device.ap["ap-01"]
+  to   = unifi_device.ap["basement-ap"]
+}
+
+moved {
+  from = unifi_device.ap["ap-02"]
+  to   = unifi_device.ap["family-room-ap"]
+}
+
+moved {
+  from = unifi_device.ap["ap-03"]
+  to   = unifi_device.ap["second-floor-ap"]
 }
 
 resource "unifi_device" "ap" {

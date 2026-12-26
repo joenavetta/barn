@@ -46,8 +46,10 @@ The subsequent type migration and backups are in `netbox-types/` and
 Use NetBox for subsequent changes.
 
 The original 24 wired and passive records include the three PoE access points.
-Seven additional clients have minimal records to retain their DNS and DHCP
-reservations. Both switches use a virtual `mgmt` interface. The primary
+NetBox was rebuilt on 26 December 2026 with the community library's type and
+port names. The data, script and pre-wipe backup are in
+`~/Projects/barn/netbox-rebuild/`. The phone was left out, so its reservation
+is in `stacks/opnsense`. Both switches use a virtual `mgmt` interface. The primary
 MAC on `switch-02` drives its Terraform-managed Dnsmasq reservation at
 `10.42.1.3`. The `switch-01` reservation remains manual in OPNsense.
 
@@ -55,8 +57,9 @@ MAC on `switch-02` drives its Terraform-managed Dnsmasq reservation at
 
 NetBox records 16 permanent inter-panel runs, five panel jumpers and
 the three runs to the office plate. Office jack 3 serves the printer.
-Jacks 1 and 2 are assigned to the work and personal docks. The dock
-links were down at handoff, so only their fixed runs are recorded.
+Jacks 1 and 2 are assigned to `work-dock` (CalDigit TS5) and `personal-dock`
+(CalDigit TS3 Plus). The dock links were down at handoff, so only their fixed
+runs are recorded.
 The five installed cameras and three APs trace through their panels.
 
 The 32 profiled interfaces include 20 connected switch ports and 12
@@ -95,11 +98,6 @@ one folder per manufacturer:
   library commit `ef53f1eb0`.
 - [`device-types/custom/`](device-types/custom/) holds library entries with a
   correction, and models the library doesn't have.
-
-**Load this catalog only into an empty NetBox.** It was written for the planned
-rebuild and renames types and ports. The NetBox running before the rebuild
-shares some of its slugs, so loading it there would add a second set of ports
-to those types.
 
 Use the manufacturer and hardware model from the device label or management
 interface. Keep serial numbers, installed components and cables on devices.
